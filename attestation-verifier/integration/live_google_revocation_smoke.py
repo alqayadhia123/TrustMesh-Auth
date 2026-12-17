@@ -22,6 +22,14 @@ def main() -> None:
     if not addresses:
         raise RuntimeError("Google endpoint DNS returned no addresses")
     print(f"DNS_OK addresses={len(addresses)}")
+    dns_failure_seen = False
+    try:
+        socket.getaddrinfo("trustmesh-nonexistent-host.invalid", 443, type=socket.SOCK_STREAM)
+    except socket.gaierror:
+        dns_failure_seen = True
+    if not dns_failure_seen:
+        raise RuntimeError("Reserved .invalid hostname unexpectedly resolved")
+    print("DNS_FAILURE_REJECTED")
 
     context = ssl.create_default_context()
     with socket.create_connection((HOST, 443), timeout=8) as raw:
