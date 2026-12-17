@@ -1,0 +1,33 @@
+name: risk-engine-ci
+
+on:
+  push:
+    branches: [main, "research/**"]
+    paths:
+      - "research/risk-engine/**"
+      - ".github/workflows/risk-engine-ci.yml"
+  pull_request:
+    paths:
+      - "research/risk-engine/**"
+      - ".github/workflows/risk-engine-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: research/risk-engine
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: research/risk-engine/pyproject.toml
+      - name: Install test dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run unit tests
+        run: python -m pytest
