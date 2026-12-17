@@ -35,3 +35,17 @@ The GitHub repository previously contained only the root README. This branch the
 - Negative certificate and policy fixture matrix.
 - Live Google revocation endpoint tests with controlled network failure.
 - Real device-generated TEE and StrongBox chains where available.
+
+
+## CI evidence update (2026-12-17)
+
+The isolated Kotlin/JVM verifier test harness completed successfully on GitHub Actions:
+- Run: https://github.com/alqayadhia123/TrustMesh-Auth/actions/runs/50078148752
+- JDK: Temurin 21.0.13
+- Gradle: 8.10, provisioned by the official Gradle setup action
+- Command: `gradle clean test build`
+- Result: `BUILD SUCCESSFUL`
+- Tests: 6 passed, 0 failed, 0 ignored
+- Test report artifact ID: `17126774100`
+
+This evidence is limited to the isolated dependency/fixture/cache-policy harness. It is not evidence that the full TrustMesh HTTP adapter has been compiled or that the live Google revocation endpoint was exercised. See [KEYATTESTATION_CI_EVIDENCE.md](KEYATTESTATION_CI_EVIDENCE.md).
