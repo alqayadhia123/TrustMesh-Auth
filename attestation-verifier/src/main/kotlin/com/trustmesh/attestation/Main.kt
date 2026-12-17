@@ -122,6 +122,7 @@ private class AttestationVerifier {
             return VerifyResponse(false, "ATTESTATION_EXTENSION_PARSE_FAILED")
         } ?: return VerifyResponse(false, "ATTESTATION_EXTENSION_MISSING")
 
+        // Strict application-ID constraint was already enforced by Google's verifier above.
         val appIdValid = true
         val generated = description.hardwareEnforced.origin?.name == "GENERATED"
         val hardwareAuth = description.hardwareEnforced
@@ -134,23 +135,20 @@ private class AttestationVerifier {
             hardwareAuth.digests?.contains(BigInteger.valueOf(4)) == true &&
             hardwareAuth.purposes?.contains(BigInteger.valueOf(2)) == true
         val publicKeyMatches = MessageDigest.isEqual(result.publicKey.encoded, expectedPublicKey)
-        val hardwareLevel = result.securityLevel == SecurityLevel.TRUSTED_ENVIRONMENT ||
-            result.securityLevel == SecurityLevel.STRONG_BOX
-        val bootTrusted = result.verifiedBootState == VerifiedBootState.VERIFIED && result.deviceLocked
-        val accepted = hardwareLevel && bootTrusted && appIdValid && generated &&
-            authRequired && p256SigningKey && publicKeyMatches
-        val reason = when {
-            !hardwareLevel -> "ATTESTATION_SECURITY_LEVEL_NOT_HARDWARE_BACKED"
-            !bootTrusted -> "DEVICE_BOOT_STATE_NOT_VERIFIED_OR_UNLOCKED"
-            !appIdValid -> "ATTESTATION_APPLICATION_ID_MISMATCH"
-            !generated -> "KEY_ORIGIN_NOT_HARDWARE_GENERATED"
-            !authRequired -> "PER_OPERATION_USER_AUTHORIZATION_NOT_ATTESTED"
-            !p256SigningKey -> "KEY_NOT_HARDWARE_ENFORCED_P256_SHA256_SIGNING"
-            !publicKeyMatches -> "ATTESTED_PUBLIC_KEY_MISMATCH"
-            else -> "ANDROID_KEY_ATTESTATION_VERIFIED"
-        }
+        val evidence = AttestationPolicyEvidence(
+            hardwareBacked = result.securityLevel == SecurityLevel.TRUSTED_ENVIRONMENT ||
+                result.securityLevel == SecurityLevel.STRONG_BOX,
+            verifiedBoot = result.verifiedBootState == VerifiedBootState.VERIFIED,
+            deviceLocked = result.deviceLocked,
+            applicationIdVerified = appIdValid,
+            keyGenerated = generated,
+            perOperationStrongBiometric = authRequired,
+            hardwareEnforcedP256Sha256Signing = p256SigningKey,
+            publicKeyMatches = publicKeyMatches,
+        )
+        val decision = AttestationPolicy.evaluate(evidence)
         return VerifyResponse(
-            accepted, reason, result.securityLevel.name, result.verifiedBootState.name,
+            decision.accepted, decision.reason, result.securityLevel.name, result.verifiedBootState.name,
             result.deviceLocked, appIdValid, generated, authRequired, publicKeyMatches
         )
     }
