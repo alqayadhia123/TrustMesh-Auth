@@ -1,17 +1,12 @@
 # TrustMesh Android Key Attestation verifier
 
-A Kotlin/JVM 21 service integrating Google's upstream Android Key Attestation verifier, artifact com.android.keyattestation:keyattestation:0.4. Verification runs on the trusted server, never on the Android client.
+A Kotlin/JVM 21 service integrating Google's Android Key Attestation verifier, artifact com.android.keyattestation:keyattestation:0.4. Verification runs on the trusted server, never on the Android client.
 
 ## Build
 
 CI provisions Gradle 8.10 and Temurin JDK 21, then executes:
 
     gradle clean test build
-
-For local development, install JDK 21 and Gradle 8.10, set the required environment variables below, then run:
-
-    gradle clean test build
-    gradle run
 
 ## Server configuration
 
@@ -22,58 +17,57 @@ Set these values only in the trusted server environment:
     TRUSTMESH_ANDROID_SIGNING_CERT_SHA256_BASE64=<base64-of-32-byte-SHA256-signing-cert-digest>
     TRUSTMESH_ATTESTATION_PORT=8765
 
-The signing digest is the SHA-256 digest of the Android app signing certificate encoded as standard Base64. Multiple accepted signing certificates may be comma-separated. Use the Play App Signing certificate for Play-distributed builds, not an unrelated upload key.
-
-The service binds only to 127.0.0.1. The FastAPI backend should call http://127.0.0.1:8765/verify. Do not expose this unauthenticated internal endpoint publicly.
+Use the Play App Signing certificate digest for Play-distributed builds, not the upload key. The service binds only to 127.0.0.1. The FastAPI backend calls http://127.0.0.1:8765/verify. Do not expose this unauthenticated internal endpoint publicly.
 
 ## Verification policy
 
-The adapter configures Google's AttestationApplicationIdConstraint.STRICT using the expected package name, minimum version and signing-certificate digest. It also requires:
-- Google-rooted certificate path, valid certificate time and non-revoked serials.
+The adapter configures Google's AttestationApplicationIdConstraint.STRICT using the expected package name, minimum version and signing-certificate digest. A successful Google verifier result is then evaluated by the explicit TrustMesh policy matrix:
+- Google-rooted certificate path, valid certificate time, and non-acceptable serials excluded.
 - Exact server challenge match.
 - TEE or StrongBox security level.
 - Verified boot and locked device.
 - Hardware-generated key.
 - Per-operation strong biometric authorization.
 - Hardware-enforced P-256 / SHA-256 signing key.
-- Equality between the attested public key and the enrollment public key.
+- Attested public key equals the enrollment public key.
 
 Any parsing, revocation network, or verification exception fails closed.
 
 ## Google revocation behavior
 
-GoogleRevocationCache calls the upstream library's getRevocationStatusFromWeb against Google's status endpoint. It caches a successful result for at most six hours.
+Google's live endpoint is https://android.googleapis.com/attestation/status. The cache now reads Google's Cache-Control max-age header rather than assuming a fixed six-hour TTL. If no max-age is provided, it uses a conservative 300-second fallback; no-cache/no-store disables caching.
 
-- A fresh cache may be used during a temporary network outage.
-- If there is no cache, or the cache has expired, a failed HTTP request or malformed response propagates as an error.
-- Expired data is never served as a stale fallback.
+Important upstream finding: the v0.4 helper getRevocationStatusFromWeb filters only entries whose status is REVOKED. Google's official schema also permits SUSPENDED. TrustMesh therefore parses the official response schema itself and treats both REVOKED and SUSPENDED serials as unacceptable. Unknown statuses or malformed entries fail closed.
+
+- A fresh cache remains usable during a temporary outage.
+- When no cache exists or the Google max-age expires, network/parse errors propagate.
+- Expired data is never served stale.
 - Failed refreshes are not cached.
+- HTTP connection and read timeouts are each bounded to five seconds.
+- The response body is bounded to 8 MiB.
 
-The tests run the actual upstream HTTP/JSON parser against a local HTTP server. They cover revoked/GOOD/SUSPENDED entries, HTTP 503, malformed JSON, fresh-cache outage behavior, expired-cache fail-closed behavior, and retry after a failed refresh. They do not call Google's production endpoint.
+## Tests and live evidence
 
-## Test coverage
+Latest CI run: https://github.com/alqayadhia123/TrustMesh-Auth/actions/runs/50081376748
 
-- UpstreamAttestationFixtureTest: pinned historical Google certificate chain verifies at its fixture verification time; mismatched challenge is rejected.
-- GoogleRevocationCacheTest: controlled local HTTP endpoint and cache/outage cases.
-- CI compiles the production Main.kt adapter and test sources, then runs clean test build.
+- Gradle 8.10 / Temurin JDK 21.
+- BUILD SUCCESSFUL.
+- 20 Kotlin tests: 0 failures, 0 ignored.
+- Python-to-Kotlin HTTP integration: 1 passed.
+- Live Google endpoint: DNS resolved 16 addresses; reserved invalid DNS name rejected; TLS 1.3 succeeded; wrong TLS hostname rejected; forced client timeout observed; subsequent real request recovered with HTTP 200, 1,836 entries and Cache-Control public, max-age=86400.
+- Test artifact ID: 17129396898.
+- Artifact SHA-256: 1a5d3e364d80d303ad2c9d2ede6f73b227ec1d9c24d6a23f0ba0edcca95a685f.
+
+The local Kotlin tests also exercise HTTP 503, malformed/unknown status, fresh-cache outage behavior, expiry, DNS failure, TLS handshake failure, a five-second read timeout and retry recovery.
 
 ## Fixture provenance and limits
 
-src/test/resources/fixtures/blueline-TEE-EC-NONE.pem is copied from Google's android/keyattestation repository at immutable commit:
+The historical upstream fixture at src/test/resources/fixtures/blueline-TEE-EC-NONE.pem comes from Google's android/keyattestation repository at immutable commit be5bf3033a1403813ddb82ff25ba49a32dac8eb1. It proves upstream path/challenge behavior only; it is not a TrustMesh positive acceptance fixture.
 
-be5bf3033a1403813ddb82ff25ba49a32dac8eb1
+The CI Python integration test calls the real backend Python HTTP client against a running Kotlin /verify process, but intentionally sends an empty certificate chain and proves a server-side rejection. It does not prove successful acceptance of a production device attestation.
 
-Source: https://github.com/android/keyattestation/blob/be5bf3033a1403813ddb82ff25ba49a32dac8eb1/testdata/blueline/sdk28/TEE_EC_NONE.pem
+## Device evidence still required
 
-This historical fixture proves the upstream path-validation and challenge APIs, not TrustMesh production acceptance. It is not expected to satisfy the strict biometric, locked-device, verified-boot, and application-identity policy.
+A positive TrustMesh certificate, real TEE chain, and real StrongBox chain must be generated by the signed Android application on physical devices. See docs/DEVICE_ATTESTATION_EVIDENCE.md. CI cannot manufacture hardware-backed attestation or claim StrongBox on a device that does not provide it.
 
-## Evidence and remaining limitations
-
-Latest CI: https://github.com/alqayadhia123/TrustMesh-Auth/actions/runs/50079326272
-
-- Gradle 8.10, Temurin JDK 21.0.13.
-- gradle clean test build: BUILD SUCCESSFUL.
-- 6 tests, 0 failures, 0 ignored.
-- Report artifact ID: 17126779263.
-
-This branch contains the verifier module and adapter, not the full Android app and Python backend. The local HTTP tests do not establish live Google endpoint availability or hardware-backed attestation on a physical Android device. Real TEE/StrongBox chains and a TrustMesh-specific positive acceptance fixture remain required.
+This branch contains the verifier module and a focused Python integration client/test, not the complete Android application and backend source tree. The complete project source must be reconciled and reviewed before any merge to main.
