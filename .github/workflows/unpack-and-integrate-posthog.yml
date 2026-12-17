@@ -1,0 +1,136 @@
+name: Unpack TrustMesh Android and integrate PostHog
+
+on:
+  push:
+    branches:
+      - feat/posthog-android-integration
+    paths:
+      - .github/workflows/unpack-and-integrate-posthog.yml
+
+permissions:
+  contents: write
+
+jobs:
+  unpack-patch-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/posthog-android-integration
+          fetch-depth: 0
+      - name: Extract Android source archive and apply privacy-first PostHog patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p android-app
+          unzip -q untitled2.zip -d android-app
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("android-app")
+          gradle = root / "app/build.gradle.kts"
+          text = gradle.read_text()
+          dep = 'implementation("com.posthog:posthog-android:4.3.6")'
+          if dep not in text:
+              text = text.replace("dependencies {", "dependencies {\n  // Pinned PostHog Android SDK for reproducible builds.\n  " + dep, 1)
+          gradle.write_text(text)
+
+          env_example = root / ".env.example"
+          env_text = env_example.read_text()
+          if "POSTHOG_PROJECT_TOKEN=" not in env_text:
+              env_example.write_text(env_text + "\n# PostHog project ingestion token; configure locally, never commit a real token.\nPOSTHOG_PROJECT_TOKEN=\n")
+
+          manifest = root / "app/src/main/AndroidManifest.xml"
+          manifest_text = manifest.read_text()
+          if 'android:name=".TrustMeshApplication"' not in manifest_text:
+              manifest_text = manifest_text.replace("<application", '<application\n        android:name=".TrustMeshApplication"', 1)
+          manifest.write_text(manifest_text)
+
+          app_class = root / "app/src/main/java/com/trustmesh/auth/TrustMeshApplication.kt"
+          app_class.write_text("""package com.trustmesh.auth
+
+          import android.app.Application
+          import com.posthog.PostHog
+          import com.posthog.android.PostHogAndroid
+          import com.posthog.android.PostHogAndroidConfig
+
+          /** Initializes PostHog with privacy-first defaults. */
+          class TrustMeshApplication : Application() {
+            override fun onCreate() {
+              super.onCreate()
+              val token = BuildConfig.POSTHOG_PROJECT_TOKEN.trim()
+              if (token.isEmpty()) return
+
+              val config = PostHogAndroidConfig(
+                projectToken = token,
+                host = "https://us.i.posthog.com"
+              ).apply {
+                captureApplicationLifecycleEvents = false
+                captureDeepLinks = false
+                captureScreenViews = false
+                capturePushNotificationSubscriptions = false
+                capturePushNotificationOpened = false
+                sessionReplay = false
+                disableGeoIp = true
+                setDefaultPersonProperties = false
+                preloadFeatureFlags = false
+                surveys = false
+              }
+              PostHogAndroid.setup(this, config)
+              PostHog.capture("trustmesh_app_opened", properties = mapOf("app_version" to BuildConfig.VERSION_NAME))
+            }
+          }
+          """)
+
+          telemetry = root / "app/src/main/java/com/trustmesh/auth/TrustMeshTelemetry.kt"
+          telemetry.write_text("""package com.trustmesh.auth
+
+          import com.posthog.PostHog
+
+          /** Typed allow-list. Never pass raw payloads, identifiers, challenges, certificates, credentials, biometrics, phone/SIM data, or exception messages. */
+          internal object TrustMeshTelemetry {
+            enum class OperationType(val value: String) { STRONGBOX("strongbox"), TEE("tee") }
+            enum class Outcome(val value: String) { SUCCESS("success"), FAILURE("failure") }
+            enum class AttestationLevel(val value: String) { STRONGBOX("strongbox"), TEE("tee"), SOFTWARE("software"), UNKNOWN("unknown") }
+            enum class SafeErrorCode(val value: String) {
+              NETWORK_UNAVAILABLE("network_unavailable"),
+              INVALID_SERVER_RESPONSE("invalid_server_response"),
+              VERIFIER_REJECTED("verifier_rejected"),
+              UNKNOWN("unknown")
+            }
+
+            fun enrollmentStarted(type: OperationType) = PostHog.capture("trustmesh_enrollment_started", properties = mapOf("operation_type" to type.value))
+            fun enrollmentCompleted(outcome: Outcome) = PostHog.capture("trustmesh_enrollment_completed", properties = mapOf("result" to outcome.value))
+            fun attestationResult(level: AttestationLevel) = PostHog.capture("trustmesh_attestation_result", properties = mapOf("attestation_level" to level.value))
+            fun verificationCompleted(outcome: Outcome, durationMs: Long) = PostHog.capture("trustmesh_verification_completed", properties = mapOf("result" to outcome.value, "duration_ms" to durationMs.coerceIn(0L, 300000L)))
+            fun errorOccurred(code: SafeErrorCode) = PostHog.capture("trustmesh_error_occurred", properties = mapOf("error_code" to code.value))
+          }
+          """)
+
+          docs = root / "POSTHOG_INTEGRATION.md"
+          docs.write_text("""# PostHog Android integration
+
+          Set POSTHOG_PROJECT_TOKEN in the local .env file or build-secret manager. It must be the PostHog project ingestion token (phc_), never a Personal API Key or Admin API Key. Do not commit the real token. With an empty token, analytics remains disabled.
+
+          PostHog initializes in TrustMeshApplication using https://us.i.posthog.com. Session Replay, automatic lifecycle/screen/deep-link capture, push subscriptions, surveys, default person properties, and GeoIP enrichment are disabled. No PostHog network interceptor is installed on verifier traffic.
+
+          Events: trustmesh_app_opened (wired at startup), trustmesh_enrollment_started, trustmesh_enrollment_completed, trustmesh_attestation_result, trustmesh_verification_completed, trustmesh_error_occurred (typed facade only; call-site integration remains pending).
+
+          Never capture private keys, raw attestation chains, challenges, biometrics, tokens, phone/SIM data, persistent device identifiers, raw HTTP payloads, or exception messages. Do not enable Session Replay on enrollment, biometric, verification, or evidence-export screens without a separate masking review and physical-device validation. No event delivery is claimed until the app is run online and the event is observed in PostHog project 825715.
+          """)
+          PY
+      - name: Commit extracted source and integration patch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-app
+          git commit -m "Extract Android sources and add privacy-first PostHog SDK" || echo "No changes to commit"
+          git push origin HEAD:feat/posthog-android-integration
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run Android unit tests and debug build
+        working-directory: android-app
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
