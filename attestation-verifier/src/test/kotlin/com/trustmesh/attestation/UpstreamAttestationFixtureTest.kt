@@ -4,7 +4,6 @@ import com.android.keyattestation.verifier.GoogleTrustAnchors
 import com.android.keyattestation.verifier.VerificationResult
 import com.android.keyattestation.verifier.Verifier
 import com.android.keyattestation.verifier.challengecheckers.ChallengeMatcher
-import com.android.keyattestation.verifier.challengecheckers.InsecureSkipChallengeChecker
 import com.google.protobuf.ByteString
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
@@ -23,14 +22,14 @@ class UpstreamAttestationFixtureTest {
     }
 
     private fun verifier() = Verifier(
-        GoogleTrustAnchors,
+        { GoogleTrustAnchors },
         { emptySet() },
         { Instant.parse("2018-09-28T00:00:00Z") },
     )
 
     @Test
     fun upstreamFixtureHasValidGoogleCertificatePath() {
-        val result = verifier().verify(loadChain(), InsecureSkipChallengeChecker)
+        val result = verifier().verify(loadChain())
         assertIs<VerificationResult.Success>(result)
     }
 
