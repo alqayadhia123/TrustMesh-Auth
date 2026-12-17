@@ -1,84 +1,111 @@
 package com.trustmesh.attestation
 
+import com.sun.net.httpserver.HttpServer
 import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.URI
+import java.time.Instant
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class GoogleRevocationCacheTest {
+    private fun withStatusServer(
+        responseCode: () -> Int,
+        body: () -> String,
+        block: (java.net.URL) -> Unit,
+    ) {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/attestation/status") { exchange ->
+            val payload = body().toByteArray()
+            val status = responseCode()
+            exchange.sendResponseHeaders(status, if (status == 200) payload.size.toLong() else -1)
+            if (status == 200) exchange.responseBody.use { it.write(payload) }
+            else exchange.close()
+        }
+        server.start()
+        try {
+            val url = URI.create("http://127.0.0.1:${server.address.port}/attestation/status").toURL()
+            block(url)
+        } finally {
+            server.stop(0)
+        }
+    }
+
     @Test
-    fun usesFreshCacheWhenNetworkGoesOffline() {
-        var now = 1_000L
-        var calls = 0
-        var online = true
-        val cache = GoogleRevocationCache(
-            ttlSeconds = 60,
-            nowEpochSeconds = { now },
-            fetchRevokedSerials = {
-                calls += 1
-                if (!online) throw IOException("simulated network outage")
-                setOf("revoked-serial-1")
+    fun parsesGoogleRevocationJsonOverHttpAndReturnsOnlyRevokedSerials() =
+        withStatusServer(
+            responseCode = { 200 },
+            body = {
+                """{"entries":{"serial-revoked":{"status":"REVOKED"},"serial-good":{"status":"GOOD"},"serial-suspended":{"status":"SUSPENDED"}}}"""
             },
-        )
-
-        assertEquals(setOf("revoked-serial-1"), cache.get())
-        online = false
-        now += 30
-        assertEquals(setOf("revoked-serial-1"), cache.get())
-        assertEquals(1, calls)
-    }
+        ) { url ->
+            var now = 1_000L
+            val cache = GoogleRevocationCache(
+                ttlSeconds = 60,
+                nowEpochSeconds = { now },
+                revocationUrl = url,
+            )
+            assertEquals(setOf("serial-revoked"), cache.get())
+            now += 10
+            assertEquals(setOf("serial-revoked"), cache.get())
+        }
 
     @Test
-    fun refusesExpiredCacheWhenNetworkIsOffline() {
+    fun freshCacheIsUsedDuringHttpOutageButExpiredCacheFailsClosed() {
         var now = 1_000L
-        var online = true
-        val cache = GoogleRevocationCache(
-            ttlSeconds = 60,
-            nowEpochSeconds = { now },
-            fetchRevokedSerials = {
-                if (!online) throw IOException("simulated network outage")
-                setOf("revoked-serial-1")
-            },
-        )
+        var status = 200
+        val calls = AtomicInteger()
+        withStatusServer(
+            responseCode = { calls.incrementAndGet(); status },
+            body = { """{"entries":{"revoked-1":{"status":"REVOKED"}}}""" },
+        ) { url ->
+            val cache = GoogleRevocationCache(
+                ttlSeconds = 60,
+                nowEpochSeconds = { now },
+                revocationUrl = url,
+            )
+            assertEquals(setOf("revoked-1"), cache.get())
+            status = 503
+            now += 59
+            assertEquals(setOf("revoked-1"), cache.get())
+            assertEquals(1, calls.get())
 
-        assertEquals(setOf("revoked-serial-1"), cache.get())
-        online = false
-        now += 60
-
-        assertFailsWith<IOException> { cache.get() }
+            now += 1
+            assertFailsWith<IOException> { cache.get() }
+            assertFailsWith<IOException> { cache.get() }
+            assertEquals(3, calls.get())
+        }
     }
 
     @Test
-    fun refusesFirstFetchWhenNetworkIsOffline() {
-        val cache = GoogleRevocationCache(
-            ttlSeconds = 60,
-            nowEpochSeconds = { 1_000L },
-            fetchRevokedSerials = { throw IOException("simulated network outage") },
-        )
-
-        assertFailsWith<IOException> { cache.get() }
-    }
+    fun firstFetchFailsClosedWhenHttpEndpointIsUnavailable() =
+        withStatusServer(
+            responseCode = { 503 },
+            body = { "" },
+        ) { url ->
+            val cache = GoogleRevocationCache(
+                ttlSeconds = 60,
+                nowEpochSeconds = { 1_000L },
+                revocationUrl = url,
+            )
+            assertFailsWith<IOException> { cache.get() }
+        }
 
     @Test
-    fun doesNotCacheFailedRefresh() {
-        var now = 1_000L
-        var online = true
-        var calls = 0
-        val cache = GoogleRevocationCache(
-            ttlSeconds = 60,
-            nowEpochSeconds = { now },
-            fetchRevokedSerials = {
-                calls += 1
-                if (!online) throw IOException("simulated malformed or unavailable response")
-                setOf("serial-A")
-            },
-        )
-
-        assertEquals(setOf("serial-A"), cache.get())
-        online = false
-        now += 61
-        assertFailsWith<IOException> { cache.get() }
-        assertFailsWith<IOException> { cache.get() }
-        assertEquals(3, calls)
-    }
+    fun malformedGoogleJsonFailsClosedAndIsNotCached() =
+        withStatusServer(
+            responseCode = { 200 },
+            body = { """{"not_entries":{}}""" },
+        ) { url ->
+            val cache = GoogleRevocationCache(
+                ttlSeconds = 60,
+                nowEpochSeconds = { 1_000L },
+                revocationUrl = url,
+            )
+            assertFailsWith<Exception> { cache.get() }
+            assertFailsWith<Exception> { cache.get() }
+        }
 }
