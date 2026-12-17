@@ -71,21 +71,19 @@ class GoogleRevocationCacheTest {
     }
 
     @Test
-    fun noStoreForcesRefreshOnEveryCall() =
+    fun noStoreForcesRefreshOnEveryCall() {
+        val calls = AtomicInteger()
         withStatusServer(
+            responseCode = { calls.incrementAndGet(); 200 },
             body = { """{"entries":{}}""" },
             cacheControl = { "no-store" },
         ) { url ->
-            var now = 100L
-            val calls = AtomicInteger()
-            val cache = GoogleRevocationCache(
-                nowEpochSeconds = { now++ },
-                revocationUrl = url,
-            )
+            val cache = GoogleRevocationCache(revocationUrl = url)
             cache.get()
             cache.get()
-            assertEquals(2, calls.incrementAndGet() - 0) // two independent fetch calls
+            assertEquals(2, calls.get())
         }
+    }
 
     @Test
     fun firstFetchFailsClosedWhenEndpointReturnsHttp503() =
