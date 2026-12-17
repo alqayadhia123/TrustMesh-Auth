@@ -2,7 +2,7 @@ name: attestation-verifier-ci
 
 on:
   push:
-    branches: [main, "work/**", "feature/**"]
+    branches: [main, "work/**", "feature/**", "build/**"]
   pull_request:
     branches: [main]
 
@@ -24,8 +24,7 @@ jobs:
         with:
           gradle-version: "8.10"
           cache-provider: basic
-      - name: Build and test
-        working-directory: attestation-verifier
+      - name: Build and test the TrustMesh monorepo
         run: gradle clean test build
       - name: Live Google DNS, TLS, timeout and recovery checks
         run: python3 attestation-verifier/integration/live_google_revocation_smoke.py
