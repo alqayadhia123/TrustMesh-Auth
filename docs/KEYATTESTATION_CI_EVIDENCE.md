@@ -1,57 +1,81 @@
-# Android Key Attestation CI Evidence
+# Android Key Attestation CI and Live Evidence
 
-## Latest integrated verifier run
+## Latest run
 
 - Repository: https://github.com/alqayadhia123/TrustMesh-Auth
 - Branch: work/keyattestation-test-suite
-- Commit: 0f803aaa7587beb7aa66721b9338bc0639455910
-- Workflow run: https://github.com/alqayadhia123/TrustMesh-Auth/actions/runs/50079326272
+- Commit: a0bf02946d8408b42fd21ace8b29759ad6418221
+- Workflow: https://github.com/alqayadhia123/TrustMesh-Auth/actions/runs/50081376748
 - Result: SUCCESS
-- Runtime: GitHub-hosted Ubuntu runner, Temurin JDK 21.0.13
-- Gradle: 8.10, downloaded and checksum-verified by gradle/actions/setup-gradle@v6
-- Command: gradle clean test build
-- Build output: BUILD SUCCESSFUL
-- Test report: 6 tests, 0 failures, 0 ignored, 100% success
-- Artifact: attestation-verifier-test-reports (artifact ID 17126779263)
-- Artifact SHA-256: 16cb44dcb454a5786b36d5f5284df50c67882a394f424383cf13b1eb729da292
+- Runtime: GitHub-hosted Ubuntu 26.04 runner, Temurin JDK 21.0.13
+- Gradle: 8.10, distribution checksum verified by gradle/actions/setup-gradle@v6
+- Build: gradle clean test build
+- Result: BUILD SUCCESSFUL
+- Kotlin tests: 20 passed, 0 failed, 0 ignored
+- Python/Kotlin HTTP integration: 1 passed
+- Artifact: attestation-verifier-test-reports, ID 17129396898
+- Artifact SHA-256: 1a5d3e364d80d303ad2c9d2ede6f73b227ec1d9c24d6a23f0ba0edcca95a685f
 
-## Test breakdown
+## Kotlin test report
 
 | Test class | Tests | Passed | Failed |
 |---|---:|---:|---:|
+| AttestationPolicyTest | 9 | 9 | 0 |
+| GoogleRevocationCacheTest | 9 | 9 | 0 |
 | UpstreamAttestationFixtureTest | 2 | 2 | 0 |
-| GoogleRevocationCacheTest | 4 | 4 | 0 |
-| TOTAL | 6 | 6 | 0 |
+| Total | 20 | 20 | 0 |
 
-Gradle compiled the production Main.kt adapter and test sources, then completed clean test build.
+The policy tests cover hardware-backed level, verified boot, locked device, app identity, generated key origin, per-operation strong biometric, P-256/SHA-256 signing attributes, and public-key equality.
 
-## What was actually exercised
+Revocation tests cover:
+- Both REVOKED and SUSPENDED serials are denied.
+- Cache-Control max-age is honored.
+- no-store forces a fetch each time.
+- HTTP 503 fails closed on initial and expired-cache refresh.
+- Malformed JSON and unknown status fail closed.
+- Fresh cache remains usable during an outage.
+- DNS lookup failure fails closed.
+- TLS handshake failure fails closed.
+- Five-second HTTP read timeout fails closed; a later successful request refreshes the cache.
 
-The pinned historical upstream Google certificate fixture validates against the library's Google trust anchors at the fixture's historical verification time. A mismatched challenge is rejected.
+## Live Google endpoint checks
 
-The revocation tests use the actual upstream getRevocationStatusFromWeb HTTP and JSON parser against a controlled local HTTP server. They establish:
-- Only entries marked REVOKED are returned by the parser.
-- A fresh cached list remains available during a simulated HTTP 503 outage.
-- Once TTL expires, HTTP 503 propagates; expired cached data is not served.
-- An initial HTTP failure propagates.
-- Malformed JSON fails closed and is not cached.
+The workflow contacted the actual Google endpoint https://android.googleapis.com/attestation/status.
 
-The production Main.kt now constructs GoogleRevocationCache and passes revocationCache::get into Google's Verifier, so cache refresh failures are caught by the verifier adapter and return VERIFIER_DEPENDENCY_OR_REVOCATION_CHECK_FAILED.
+Observed run output:
+- DNS_OK: 16 resolved addresses.
+- DNS_FAILURE_REJECTED: a reserved .invalid hostname did not resolve.
+- TLS_OK: TLSv1.3 with certificate verification.
+- TLS_HOSTNAME_REJECTION_OK: a deliberately wrong TLS hostname was rejected.
+- CLIENT_TIMEOUT_INJECTED: a deliberately tiny client deadline caused a timeout.
+- RECOVERY_OK: a subsequent normal HTTPS request succeeded.
+- HTTP status: 200.
+- Entries: 1,836.
+- Cache-Control: public, max-age=86400.
 
-## Explicit limitations
+This is a live endpoint smoke test from the GitHub runner's network path at the time of the run. The forced timeout and wrong-hostname TLS test are controlled client-side fault injections; they do not mean Google itself was unavailable. The local Kotlin tests separately exercise DNS, TLS, HTTP read-timeout and retry behavior against controlled endpoints.
 
-- The local HTTP server is a deterministic simulation, not Google's live production endpoint.
-- The test suite does not prove live Google outage behavior, DNS/TLS failure against Google's endpoint, or endpoint recovery in production.
-- The historical fixture is not a TrustMesh production-acceptance fixture and does not satisfy the complete strict hardware/biometric/app identity policy.
-- No real Android-generated TEE or StrongBox chain has been tested.
-- The branch includes the Kotlin/JVM verifier module and adapter; it does not include the complete Android app and Python backend source tree.
-- The full /verify HTTP listener was compiled but not end-to-end exercised as an HTTP server in this run.
+## Python-to-Kotlin HTTP integration
 
-## Remaining gates
+The workflow starts the compiled Kotlin verifier process on 127.0.0.1:8765, checks /health, then runs the TrustMesh Python client function against /verify. The request intentionally has an empty certificate chain; Kotlin returns CERTIFICATE_CHAIN_LENGTH_INVALID, and Python parses the real HTTP response as a negative AttestationVerdict. This proves the Python-to-Kotlin transport and rejection contract, not a positive certificate acceptance.
 
-1. Add a TrustMesh-specific positive certificate fixture generated by the Android app with matching package, signing digest, StrongBox/TEE, verified boot and per-operation biometric authorization.
-2. Expand the negative policy fixture matrix for all security decisions.
-3. Run a controlled live Google endpoint test for timeout, TLS/DNS failure, cache expiry and recovery, with no production credentials or device secrets.
-4. Exercise the /verify HTTP service end-to-end and the Python-to-Kotlin loopback call.
-5. Test device-generated TEE and StrongBox chains on supported Android hardware.
-6. Reconcile and review the complete project source tree before proposing any merge to main.
+## Important Google status-list finding
+
+The pinned v0.4 upstream getRevocationStatusFromWeb implementation filters only status == REVOKED. Google's official Android Key Attestation documentation defines both REVOKED and SUSPENDED as statuses in the status list. TrustMesh's cache therefore uses a strict local parser and treats both statuses as unacceptable, honors Cache-Control max-age, and fails closed on unknown statuses or malformed entries.
+
+Official reference: https://developer.android.com/privacy-and-security/security-key-attestation#certificate-revocation-status-list
+
+## Hardware validation not yet performed
+
+No TrustMesh positive attestation was generated by a physical Android device in this CI run. No TEE or StrongBox certificate chain was captured from actual hardware. No production app signing digest was configured; the CI service uses a dummy 32-byte digest only to instantiate the verifier for the negative HTTP contract test.
+
+Required before production acceptance:
+1. Generate a fresh server challenge through the TrustMesh Android flow.
+2. Use the signed TrustMesh Android APK with the actual application ID and Play/App signing digest.
+3. Generate the attestation key on a physical TEE device.
+4. Generate a separate StrongBox chain on a device that actually advertises StrongBox.
+5. Submit each chain, matching challenge and public key to /verify.
+6. Preserve sanitized request/response evidence and device security metadata; never export private keys.
+7. Confirm positive TEE and StrongBox verdicts, and negative cases for challenge/app/key/biometric/boot mismatches.
+
+No PR or merge was created. main remains unchanged.
