@@ -1,23 +1,32 @@
 package com.trustmesh.attestation
 
+import com.android.keyattestation.verifier.getRevocationStatusFromWeb
+import java.net.HttpURLConnection
+import java.net.URI
 import java.time.Instant
 
 /**
- * Small, deterministic cache for Google Android Key Attestation revocation serials.
+ * Google Android Key Attestation revocation cache.
  *
- * A refresh failure is deliberately propagated. Expired data is never served as a
- * stale fallback, so callers can fail closed when Google is unreachable.
+ * A fresh cache may be used during a temporary outage. Once absent or expired,
+ * refresh errors propagate to the verifier: expired data is never served stale.
  */
 internal class GoogleRevocationCache(
     private val ttlSeconds: Long = 6 * 60 * 60,
     private val nowEpochSeconds: () -> Long = { Instant.now().epochSecond },
-    private val fetchRevokedSerials: () -> Set<String>,
+    private val revocationUrl: java.net.URL =
+        URI.create("https://android.googleapis.com/attestation/status").toURL(),
+    private val fetchRevokedSerials: (java.net.URL) -> Set<String> = { url ->
+        getRevocationStatusFromWeb(url) { target ->
+            (target.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 5_000
+                readTimeout = 5_000
+            }
+        }
+    },
 ) {
-    @Volatile
-    private var cachedSerials: Set<String>? = null
-
-    @Volatile
-    private var fetchedAtEpochSeconds: Long = 0
+    @Volatile private var cachedSerials: Set<String>? = null
+    @Volatile private var fetchedAtEpochSeconds: Long = 0
 
     init {
         require(ttlSeconds > 0) { "ttlSeconds must be positive" }
@@ -28,13 +37,10 @@ internal class GoogleRevocationCache(
         val now = nowEpochSeconds()
         val current = cachedSerials
         val age = now - fetchedAtEpochSeconds
+        if (current != null && age >= 0 && age < ttlSeconds) return current
 
-        if (current != null && age >= 0 && age < ttlSeconds) {
-            return current
-        }
-
-        // Do not fall back to expired cache if this call throws.
-        val refreshed = fetchRevokedSerials().toSet()
+        // Intentionally do not return expired data if fetching/parsing fails.
+        val refreshed = fetchRevokedSerials(revocationUrl).toSet()
         cachedSerials = refreshed
         fetchedAtEpochSeconds = now
         return refreshed
