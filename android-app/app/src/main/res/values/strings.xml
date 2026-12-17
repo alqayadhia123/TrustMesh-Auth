@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">TrustMesh Auth</string>
+
+    <!-- Navigation labels -->
+    <string name="nav_dashboard">Overview</string>
+    <string name="nav_hardware">Hardware</string>
+    <string name="nav_enrollment">Enroll</string>
+    <string name="nav_biometric">Biometric</string>
+    <string name="nav_verification">Verify</string>
+    <string name="nav_export">Export</string>
+
+    <!-- Top bar & section titles -->
+    <string name="title_dashboard">Security Dashboard</string>
+    <string name="title_hardware">Hardware Capability</string>
+    <string name="title_enrollment">Attestation Enrollment</string>
+    <string name="title_biometric">Biometric Signing</string>
+    <string name="title_verification">Server Verification</string>
+    <string name="title_export">Evidence Export</string>
+
+    <!-- Biometric Prompt strings -->
+    <string name="biometric_prompt_title">Authorize Hardware Signing</string>
+    <string name="biometric_prompt_subtitle">Confirm strong biometric identity to unlock Android Keystore P-256 key</string>
+    <string name="biometric_prompt_description">Per-operation authentication (0s validity). Only BIOMETRIC_STRONG is permitted.</string>
+    <string name="biometric_prompt_negative">Cancel Signing</string>
+
+    <!-- Export -->
+    <string name="share_evidence_chooser">Export Sanitized Attestation Evidence</string>
+</resources>
