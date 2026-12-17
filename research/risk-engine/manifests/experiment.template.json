@@ -1,0 +1,46 @@
+{
+  "experiment_id": "replace-with-unique-id",
+  "dataset": {
+    "name": "Credit Card Fraud Detection",
+    "source_url": "https://www.kaggle.com/competitions/creditcardfraud/data",
+    "retrieved_at_utc": "YYYY-MM-DD",
+    "license_or_terms_reviewed": false,
+    "license_or_terms_reference": "",
+    "file_name": "creditcard.csv",
+    "sha256": "compute-locally-before-experiment",
+    "record_count": null,
+    "feature_schema": []
+  },
+  "code": {
+    "repository": "https://github.com/alqayadhia123/TrustMesh-Auth",
+    "branch": "research/autoencoder-risk-engine",
+    "commit": "record-the-exact-commit-used"
+  },
+  "preprocessing": {
+    "split": "chronological 60/20/20",
+    "training_population": "Class=0 only",
+    "scaler": "StandardScaler fitted on clean training rows only",
+    "amount_transform": "log1p"
+  },
+  "model": {
+    "family": "dense autoencoder",
+    "framework": "TensorFlow/Keras",
+    "epochs_requested": 30,
+    "batch_size": 256,
+    "random_seed": null
+  },
+  "threshold": {
+    "method": "median + 3 * 1.4826 * MAD",
+    "calibration_population": "Class=0 rows in validation partition only",
+    "zero_mad_fallback_percentile": 99.5
+  },
+  "evaluation": {
+    "partition": "chronological held-out test",
+    "metrics": ["precision", "recall", "specificity", "f1", "tp", "tn", "fp", "fn"],
+    "result_artifact": "artifacts/credit-card-baseline.json"
+  },
+  "limitations": [
+    "Do not interpret benchmark results as TrustMesh production security evidence.",
+    "Do not include raw records, personal data, credentials, or private keys in this repository."
+  ]
+}
