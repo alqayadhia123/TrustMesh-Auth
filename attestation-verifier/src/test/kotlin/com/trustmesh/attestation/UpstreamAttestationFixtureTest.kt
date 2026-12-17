@@ -22,7 +22,7 @@ class UpstreamAttestationFixtureTest {
     }
 
     private fun verifier() = Verifier(
-        { GoogleTrustAnchors },
+        GoogleTrustAnchors,
         { emptySet() },
         { Instant.parse("2018-09-28T00:00:00Z") },
     )
