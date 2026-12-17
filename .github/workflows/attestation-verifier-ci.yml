@@ -27,6 +27,42 @@ jobs:
       - name: Build and test
         working-directory: attestation-verifier
         run: gradle clean test build
+      - name: Live Google DNS, TLS, timeout and recovery checks
+        run: python3 attestation-verifier/integration/live_google_revocation_smoke.py
+      - name: Start local Kotlin verifier for Python integration
+        working-directory: attestation-verifier
+        env:
+          TRUSTMESH_ANDROID_PACKAGE_NAME: com.trustmesh.auth
+          TRUSTMESH_ANDROID_MIN_VERSION_CODE: "1"
+          TRUSTMESH_ANDROID_SIGNING_CERT_SHA256_BASE64: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          TRUSTMESH_ATTESTATION_PORT: "8765"
+        run: |
+          nohup gradle run --no-daemon > "$RUNNER_TEMP/trustmesh-verifier.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/trustmesh-verifier.pid"
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8765/health; then
+              echo
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/trustmesh-verifier.log"
+          exit 1
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install backend integration test dependencies
+        run: python -m pip install -e "backend[dev]"
+      - name: Exercise actual Python client against Kotlin /verify HTTP
+        run: pytest -q backend/tests/test_kotlin_http_integration.py
+      - name: Stop local Kotlin verifier
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/trustmesh-verifier.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/trustmesh-verifier.pid")" || true
+          fi
+          cat "$RUNNER_TEMP/trustmesh-verifier.log" || true
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v5
