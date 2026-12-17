@@ -17,8 +17,8 @@ class UpstreamAttestationFixtureTest {
         val stream = javaClass.getResourceAsStream("/fixtures/blueline-TEE-EC-NONE.pem")
             ?: error("Missing pinned upstream fixture")
         val factory = CertificateFactory.getInstance("X.509")
-        return stream.bufferedReader().use { reader ->
-            factory.generateCertificates(reader).map { it as X509Certificate }
+        return stream.use { input ->
+            factory.generateCertificates(input).map { it as X509Certificate }
         }
     }
 
