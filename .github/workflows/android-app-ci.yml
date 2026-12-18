@@ -1,0 +1,67 @@
+name: TrustMesh Android CI
+
+on:
+  push:
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-app-ci.yml"
+  pull_request:
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-app-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trustmesh-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-build-and-test:
+    name: Unit tests, instrumentation compile, debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify Gradle wrapper permissions
+        run: |
+          test -f ./gradlew
+          test -x ./gradlew
+          stat -c '%a %n' ./gradlew
+
+      - name: Run unit tests, compile instrumentation tests, and assemble APK
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug
+
+      - name: Generate APK checksum
+        if: success()
+        run: |
+          sha256sum app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/SHA256SUMS.txt
+
+      - name: Upload APK and test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trustmesh-android-debug-${{ github.sha }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            android-app/app/build/outputs/apk/debug/app-debug.apk
+            android-app/app/build/outputs/apk/debug/SHA256SUMS.txt
+            android-app/app/build/reports/tests/testDebugUnitTest/**
+            android-app/app/build/test-results/testDebugUnitTest/**
