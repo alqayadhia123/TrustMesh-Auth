@@ -25,4 +25,19 @@
 
     <!-- Export -->
     <string name="share_evidence_chooser">Export Sanitized Attestation Evidence</string>
+
+    <!-- Login -->
+    <string name="login_title">Welcome to TrustMesh Auth</string>
+    <string name="login_subtitle">Sign in before inspecting your device security status</string>
+    <string name="login_identity">User ID or email</string>
+    <string name="login_identity_error">Enter at least 3 characters</string>
+    <string name="login_password">Password</string>
+    <string name="login_password_error">Password must contain at least 8 characters</string>
+    <string name="login_continue">Continue</string>
+    <string name="login_local_notice">Local UI validation only. This screen is not account authentication until a protected backend is connected.</string>
+    <string name="dashboard_enroll">Enroll Key</string>
+    <string name="dashboard_reprobe">Re-Probe</string>
+    <string name="dashboard_scanning">Inspecting device Keystore and biometric capabilities...</string>
+    <string name="dashboard_hardware_details">Inspect Hardware Details &amp; Fallback Policy</string>
+    <string name="dashboard_no_events">No attestation events recorded yet.</string>
 </resources>

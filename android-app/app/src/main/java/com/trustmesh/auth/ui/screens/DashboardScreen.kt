@@ -27,7 +27,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.trustmesh.auth.R
 import com.trustmesh.auth.ui.TrustMeshUiState
 import com.trustmesh.auth.ui.components.KeyValueRow
 import com.trustmesh.auth.ui.components.MonoCodeBox
@@ -68,7 +70,7 @@ fun DashboardScreen(
       ) {
         Icon(Icons.Rounded.Key, contentDescription = null)
         Spacer(Modifier.width(6.dp))
-        Text("Enroll Key")
+        Text(stringResource(R.string.dashboard_enroll))
       }
       OutlinedButton(
         onClick = onRefreshCapabilities,
@@ -76,7 +78,7 @@ fun DashboardScreen(
       ) {
         Icon(Icons.Rounded.Refresh, contentDescription = null)
         Spacer(Modifier.width(6.dp))
-        Text("Re-Probe")
+        Text(stringResource(R.string.dashboard_reprobe))
       }
     }
 
@@ -87,7 +89,7 @@ fun DashboardScreen(
       badgeTone = StatusTone.INFO,
     ) {
       if (caps == null) {
-        Text("Inspecting device Keystore and biometric capabilities...", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.dashboard_scanning), style = MaterialTheme.typography.bodyMedium)
       } else {
         KeyValueRow("Device Model", "${caps.safeDeviceModelLabel} (Android ${caps.androidRelease}, API ${caps.androidApiLevel})")
         KeyValueRow(
@@ -116,7 +118,7 @@ fun DashboardScreen(
           onClick = onNavigateToHardware,
           modifier = Modifier.fillMaxWidth().testTag("dashboard_view_hardware_button"),
         ) {
-          Text("Inspect Hardware Details & Fallback Policy")
+          Text(stringResource(R.string.dashboard_hardware_details))
         }
       }
     }
@@ -159,7 +161,7 @@ fun DashboardScreen(
       badgeTone = StatusTone.INFO,
     ) {
       if (state.auditLog.isEmpty()) {
-        Text("No attestation events recorded yet.", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.dashboard_no_events), style = MaterialTheme.typography.bodySmall)
       } else {
         state.auditLog.take(6).forEach { entry ->
           Text(

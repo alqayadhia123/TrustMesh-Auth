@@ -27,8 +27,12 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -50,9 +54,11 @@ import com.trustmesh.auth.ui.screens.BiometricAuthScreen
 import com.trustmesh.auth.ui.screens.DashboardScreen
 import com.trustmesh.auth.ui.screens.EvidenceExportScreen
 import com.trustmesh.auth.ui.screens.HardwareCapabilityScreen
+import com.trustmesh.auth.ui.screens.LoginScreen
 import com.trustmesh.auth.ui.screens.VerificationScreen
 
 object TrustMeshRoutes {
+  const val ROUTE_LOGIN = "login"
   const val ROUTE_DASHBOARD = "dashboard"
   const val ROUTE_HARDWARE = "hardware"
   const val ROUTE_ENROLLMENT = "enrollment"
@@ -118,11 +124,13 @@ private val NAV_ITEMS = listOf(
 @Composable
 fun TrustMeshApp(
   viewModel: TrustMeshViewModel = viewModel(),
+  onLocaleChange: (Boolean) -> Unit = {},
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val navController = rememberNavController()
   val navBackStackEntry by navController.currentBackStackEntryAsState()
   val currentDestination = navBackStackEntry?.destination
+  var localeEnglish by rememberSaveable { mutableStateOf(true) }
 
   val activeItem = NAV_ITEMS.firstOrNull { item ->
     currentDestination?.hierarchy?.any { it.route == item.route } == true
@@ -152,6 +160,17 @@ fun TrustMeshApp(
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )
+          },
+          actions = {
+            TextButton(
+              onClick = {
+                localeEnglish = !localeEnglish
+                onLocaleChange(localeEnglish)
+              },
+              modifier = Modifier.testTag("language_toggle"),
+            ) {
+              Text(if (localeEnglish) "العربية" else "English")
+            }
           },
           colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.background,
@@ -214,9 +233,19 @@ fun TrustMeshApp(
         ) {
           NavHost(
             navController = navController,
-            startDestination = TrustMeshRoutes.ROUTE_DASHBOARD,
+            startDestination = TrustMeshRoutes.ROUTE_LOGIN,
             modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
           ) {
+            composable(TrustMeshRoutes.ROUTE_LOGIN) {
+              LoginScreen(
+                onLogin = { _ ->
+                  navController.navigate(TrustMeshRoutes.ROUTE_DASHBOARD) {
+                    popUpTo(TrustMeshRoutes.ROUTE_LOGIN) { inclusive = true }
+                    launchSingleTop = true
+                  }
+                },
+              )
+            }
             composable(TrustMeshRoutes.ROUTE_DASHBOARD) {
               DashboardScreen(
                 state = uiState,

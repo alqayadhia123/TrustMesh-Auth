@@ -17,7 +17,9 @@ Native Android security application written in Kotlin and Jetpack Compose for ha
 
 ## Implemented Architecture & Screens
 
-1. **Security Dashboard** (`Overview`) — Pipeline progress banner, device capability summary (API level, AndroidKeyStore, StrongBox, TEE, `BIOMETRIC_STRONG`), APK identity & runtime signing cert SHA-256, and session audit log.
+1. **Login Gate** — Arabic/English Compose login screen with local input validation. The displayed local validation is not account authentication and must not be presented as a secure login until a protected backend exists.
+2. **Arabic/English UI** — `values/strings.xml` and `values-ar/strings.xml`, with an in-app language switch and RTL manifest support.
+3. **Security Dashboard** (`Overview`) — Pipeline progress banner, device capability summary (API level, AndroidKeyStore, StrongBox, TEE, `BIOMETRIC_STRONG`), APK identity & runtime signing cert SHA-256, and session audit log.
 2. **Hardware Capability** (`Hardware`) — Explicit `FEATURE_STRONGBOX_KEYSTORE` inspection, separate TEE status, StrongBox unsupported reason, and strict no-silent-fallback / no-software-downgrade enforcement.
 3. **Attestation Enrollment** (`Enroll`) — Configurable verifier URL (`http://10.0.2.2:8765` for emulator development, `https://` enforced for remote/physical servers via `network_security_config.xml` and `ServerUrlValidator`), fresh challenge retrieval (`GET /challenge`), EC `secp256r1` / P-256 key generation (`SHA-256`, `SIGN | VERIFY`, `setAttestationChallenge`, `AUTH_BIOMETRIC_STRONG`, `0s` validity), leaf-first X.509 certificate chain inspection, and pure-Kotlin ASN.1 DER parsing of OID `1.3.6.1.4.1.11129.2.1.17`.
 4. **Biometric Authentication** (`Biometric`) — `BiometricPrompt` bound to `CryptoObject(Signature)` with `BIOMETRIC_STRONG` only (no `DEVICE_CREDENTIAL` fallback), per-operation signing over exact challenge bytes, and explicit handling of cancellation, sample rejection, and lockout errors.
@@ -37,9 +39,9 @@ Native Android security application written in Kotlin and Jetpack Compose for ha
 
 ### Debug APK Artifact
 
-- **Path:** `app/build/outputs/apk/debug/app-debug.apk`
-- **Size:** `21,131,268` bytes
-- **SHA-256:** `428bd95f1bb150bbb5764501f6b7ae40970baf2ec29161e42a59e0d78f8a640d`
+- **Status:** Not produced in the repository audit/build environment.
+- **Expected path after a successful build:** `app/build/outputs/apk/debug/app-debug.apk`
+- Do not claim an APK exists or was tested unless the file is present and its SHA-256 is measured locally.
 
 ## Physical Device Testing Instructions
 

@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.fragment.app.FragmentActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import com.trustmesh.auth.ui.TrustMeshApp
 import com.trustmesh.auth.ui.theme.TrustMeshAuthTheme
 
@@ -16,7 +18,13 @@ class MainActivity : FragmentActivity() {
     enableEdgeToEdge()
     setContent {
       TrustMeshAuthTheme {
-        TrustMeshApp()
+        TrustMeshApp(
+          onLocaleChange = { english ->
+            AppCompatDelegate.setApplicationLocales(
+              LocaleListCompat.forLanguageTags(if (english) "en" else "ar"),
+            )
+          },
+        )
       }
     }
   }

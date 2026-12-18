@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">تراست مش أوث</string>
+
+    <string name="nav_dashboard">لوحة الحالة</string>
+    <string name="nav_hardware">الجهاز</string>
+    <string name="nav_enrollment">التسجيل</string>
+    <string name="nav_biometric">البصمة</string>
+    <string name="nav_verification">التحقق</string>
+    <string name="nav_export">التصدير</string>
+
+    <string name="title_dashboard">لوحة حالة الأمان</string>
+    <string name="title_hardware">قدرات الجهاز الأمنية</string>
+    <string name="title_enrollment">تسجيل التحقق من الجهاز</string>
+    <string name="title_biometric">توقيع بصمتي</string>
+    <string name="title_verification">التحقق من الخادم</string>
+    <string name="title_export">تصدير الأدلة</string>
+
+    <string name="biometric_prompt_title">تفويض توقيع الجهاز</string>
+    <string name="biometric_prompt_subtitle">أكد هويتك الحيوية القوية لإلغاء قفل مفتاح P-256 في Keystore</string>
+    <string name="biometric_prompt_description">تأكيد لكل عملية ولمدة صفرية. يُسمح فقط بـ BIOMETRIC_STRONG.</string>
+    <string name="biometric_prompt_negative">إلغاء التوقيع</string>
+    <string name="share_evidence_chooser">تصدير أدلة التحقق المنقحة</string>
+
+    <string name="login_title">مرحبًا بك في تراست مش أوث</string>
+    <string name="login_subtitle">سجّل الدخول قبل فحص حالة أمان الجهاز</string>
+    <string name="login_identity">معرف المستخدم أو البريد الإلكتروني</string>
+    <string name="login_identity_error">أدخل ثلاثة أحرف على الأقل</string>
+    <string name="login_password">كلمة المرور</string>
+    <string name="login_password_error">يجب ألا يقل طول كلمة المرور عن 8 أحرف</string>
+    <string name="login_continue">متابعة</string>
+    <string name="login_local_notice">تحقق واجهة محلي فقط. هذه الشاشة ليست مصادقة حساب حقيقية حتى الاتصال بخادم محمي ومعتمد.</string>
+    <string name="dashboard_enroll">تسجيل مفتاح</string>
+    <string name="dashboard_reprobe">إعادة فحص الجهاز</string>
+    <string name="dashboard_scanning">جارٍ فحص Keystore وقدرات الأمان الحيوية للجهاز...</string>
+    <string name="dashboard_hardware_details">عرض تفاصيل الجهاز وسياسة التراجع</string>
+    <string name="dashboard_no_events">لا توجد أحداث تحقق مسجلة حتى الآن.</string>
+</resources>
