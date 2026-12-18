@@ -1,0 +1,23 @@
+{
+  "dataset_name": "Login Data Set for Risk-Based Authentication",
+  "dataset_owner": "das-group",
+  "dataset_slug": "rba-dataset",
+  "source_url": "https://www.kaggle.com/datasets/dasgroup/rba-dataset",
+  "official_repository": "https://github.com/das-group/rba-dataset",
+  "doi": "10.1145/3546069",
+  "license": "CC BY 4.0",
+  "retrieved_at_utc": null,
+  "source_filename": null,
+  "sha256": null,
+  "row_count": null,
+  "columns": [],
+  "target": "Is Account Takeover",
+  "known_data_limitation": "Feature values are entirely synthesized; research benchmark only, not for productive systems.",
+  "preprocessing_version": "trustmesh-rba-risk-0.1.0",
+  "temporal_split": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "notes": "Fill all null fields from the exact downloaded file before reporting training results. Do not commit the dataset itself."
+}
