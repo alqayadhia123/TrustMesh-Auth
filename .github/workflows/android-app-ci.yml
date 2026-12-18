@@ -45,6 +45,25 @@ jobs:
           test -x ./gradlew
           stat -c '%a %n' ./gradlew
 
+      # The app module deliberately uses android-app/debug.keystore for debug builds
+      # (including Google AI Studio compatibility). Generate a disposable CI-only key;
+      # never store signing material in the repository or use this key for release signing.
+      - name: Create ephemeral Android debug keystore
+        run: |
+          test ! -e debug.keystore
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=TrustMesh CI,C=US"
+          test -s debug.keystore
+          git check-ignore --quiet debug.keystore
+          echo "Ephemeral debug keystore created and confirmed ignored by Git."
+
       - name: Run unit tests, compile instrumentation tests, and assemble APK
         run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug
 
