@@ -10,7 +10,9 @@ class TrustMeshApplication : Application() {
   override fun onCreate() {
     super.onCreate()
     val token = BuildConfig.POSTHOG_PROJECT_TOKEN.trim()
-    if (token.isEmpty()) return
+    // The Secrets Gradle Plugin cannot emit a valid BuildConfig string from an empty default.
+    // Keep analytics disabled in CI and fresh checkouts until a real ingestion token is configured.
+    if (token.isEmpty() || token == "disabled") return
 
     val config = PostHogAndroidConfig(
       projectToken = token,
