@@ -9,21 +9,25 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import (
     average_precision_score, confusion_matrix, f1_score, precision_score,
-    recall_score, roc_auc_score,
+    precision_recall_curve, recall_score, roc_auc_score,
 )
 
 from trustmesh_rba.features import CATEGORICAL, FEATURES, TARGET, build_features
 
 
 def choose_threshold(y_true: np.ndarray, probabilities: np.ndarray) -> float:
-    """Choose an F1-maximizing threshold on validation data only."""
-    candidates = np.unique(np.concatenate(([0.0, 1.0], probabilities)))
-    best_threshold, best_f1 = 0.5, -1.0
-    for threshold in candidates:
-        score = f1_score(y_true, probabilities >= threshold, zero_division=0)
-        if score > best_f1:
-            best_threshold, best_f1 = float(threshold), float(score)
-    return best_threshold
+    """Choose an F1-maximizing threshold on validation data in O(n log n)."""
+    precision, recall, thresholds = precision_recall_curve(y_true, probabilities)
+    if thresholds.size == 0:
+        return 0.5
+    denominator = precision[:-1] + recall[:-1]
+    f1 = np.divide(
+        2.0 * precision[:-1] * recall[:-1],
+        denominator,
+        out=np.zeros_like(denominator),
+        where=denominator != 0,
+    )
+    return float(thresholds[int(np.argmax(f1))])
 
 
 def _metrics(y_true: np.ndarray, probabilities: np.ndarray, threshold: float) -> dict:
