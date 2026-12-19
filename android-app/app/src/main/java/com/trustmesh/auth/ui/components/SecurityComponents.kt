@@ -39,6 +39,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
+import com.trustmesh.auth.R
 import androidx.compose.ui.unit.dp
 import com.trustmesh.auth.core.model.PipelineState
 import com.trustmesh.auth.core.model.SecurityLevel
@@ -287,19 +289,32 @@ fun PipelineHeroBanner(
           Spacer(modifier = Modifier.width(12.dp))
           Column {
             Text(
-              text = "Attestation Pipeline",
+              text = stringResource(R.string.component_pipeline_title),
               style = MaterialTheme.typography.titleLarge,
               color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-              text = pipelineState.label,
+              text = stringResource(
+                when (pipelineState) {
+                  PipelineState.NOT_STARTED -> R.string.pipeline_ready
+                  PipelineState.CAPABILITY_CHECKED -> R.string.pipeline_capabilities
+                  PipelineState.CHALLENGE_FETCHED -> R.string.pipeline_challenge
+                  PipelineState.KEY_GENERATED -> R.string.pipeline_key_generated
+                  PipelineState.KEY_POLICY_FAILED -> R.string.pipeline_key_failed
+                  PipelineState.BIOMETRIC_SIGNED -> R.string.pipeline_biometric_signed
+                  PipelineState.BIOMETRIC_CANCELLED -> R.string.pipeline_biometric_cancelled
+                  PipelineState.SERVER_VERIFIED -> R.string.pipeline_server_verified
+                  PipelineState.SERVER_REJECTED -> R.string.pipeline_server_rejected
+                  PipelineState.VERIFIER_ERROR -> R.string.pipeline_verifier_error
+                }
+              ),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
         SecurityStatusBadge(
-          text = observedSecurityLevel?.displayName ?: "No Key",
+          text = observedSecurityLevel?.displayName ?: stringResource(R.string.component_no_key),
           tone = when (observedSecurityLevel) {
             SecurityLevel.STRONGBOX -> StatusTone.VERIFIED
             SecurityLevel.TEE -> StatusTone.INFO
@@ -311,7 +326,7 @@ fun PipelineHeroBanner(
 
       Spacer(modifier = Modifier.height(14.dp))
 
-      val steps = listOf("Probe", "Challenge", "Keystore", "Biometric", "Verified")
+      val steps = listOf(stringResource(R.string.component_step_probe), stringResource(R.string.component_step_challenge), stringResource(R.string.component_step_keystore), stringResource(R.string.component_step_biometric), stringResource(R.string.component_step_verified))
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
