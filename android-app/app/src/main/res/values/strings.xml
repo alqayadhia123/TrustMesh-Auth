@@ -112,7 +112,7 @@
     <string name="enroll_observed_level">Observed Security Level</string>
     <string name="enroll_keyinfo_label">KeyInfo Security Label</string>
     <string name="enroll_spki">SPKI Public Key (Base64)</string>
-    <string name="enroll_certificate_chain">Exported Certificate Chain (Leaf First — ${key.certificateSummaries.size} certificates)</string>
+    <string name="enroll_certificate_chain">Exported Certificate Chain (Leaf First — %1$d certificates)</string>
     <string name="enroll_proceed_biometric">Proceed to Biometric Signing</string>
     <string name="bio_enforcement">BIOMETRIC_STRONG Enforcement</string>
     <string name="bio_checking">Checking</string>
