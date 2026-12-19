@@ -45,6 +45,24 @@ jobs:
           test -x ./gradlew
           stat -c '%a %n' ./gradlew
 
+      # The Android module uses a repository-local debug keystore path for debug builds.
+      # Create a disposable runner-only key; never commit it or reuse it for release signing.
+      - name: Create ephemeral Android debug keystore
+        run: |
+          test ! -e debug.keystore
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=TrustMesh CI,C=US"
+          test -s debug.keystore
+          git check-ignore --quiet debug.keystore
+          echo "Ephemeral debug keystore created and confirmed ignored by Git."
+
       - name: Run unit tests, compile instrumentation tests, and assemble APK
         run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug
 
