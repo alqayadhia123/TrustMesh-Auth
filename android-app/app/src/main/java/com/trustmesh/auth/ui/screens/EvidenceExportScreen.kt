@@ -33,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.trustmesh.auth.R
 import androidx.compose.ui.unit.dp
 import com.trustmesh.auth.R
 import com.trustmesh.auth.ui.TrustMeshUiState
@@ -58,31 +60,31 @@ fun EvidenceExportScreen(
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
     SecuritySectionCard(
-      title = "Privacy & Sanitization Guardrails",
+      title = stringResource(R.string.export_guardrails),
       icon = Icons.Rounded.PrivacyTip,
-      badgeText = if (json != null && state.evidenceRedactionPassed) "Sanitized" else "Pending",
+      badgeText = if (json != null && state.evidenceRedactionPassed) stringResource(R.string.export_sanitized) else stringResource(R.string.export_pending),
       badgeTone = if (json != null && state.evidenceRedactionPassed) StatusTone.VERIFIED else StatusTone.INFO,
     ) {
       KeyValueRow(
-        "Included Fields",
-        "Leaf-first X.509 certificate chain, exact challenge bytes, SPKI public key, device model & API level, app version, actual signing cert SHA-256, StrongBox capability, observed security level.",
+        stringResource(R.string.export_included),
+        stringResource(R.string.export_included_detail),
       )
       KeyValueRow(
-        "Strictly Excluded",
-        "Private keys, user credentials, biometric templates/data, and hardware serial numbers (Build.SERIAL / getSerial) are never read or exported.",
+        stringResource(R.string.export_excluded),
+        stringResource(R.string.export_excluded_detail),
         valueColor = MaterialTheme.colorScheme.primary,
       )
     }
 
     SecuritySectionCard(
-      title = "Sanitized Attestation Evidence JSON",
+      title = stringResource(R.string.export_title),
       icon = Icons.Rounded.Description,
-      badgeText = if (json != null) "${json.length} chars" else "Empty",
+      badgeText = if (json != null) "${json.length} chars" else stringResource(R.string.export_empty),
       badgeTone = if (json != null) StatusTone.INFO else StatusTone.WARNING,
     ) {
       if (json == null) {
         Text(
-          text = "Generate an attested P-256 key on the Enroll screen (and optionally sign on Biometric) to produce exportable evidence JSON.",
+          text = stringResource(R.string.export_empty_hint),
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -101,7 +103,7 @@ fun EvidenceExportScreen(
           ) {
             Icon(Icons.Rounded.ContentCopy, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text(if (copiedFeedback) "Copied" else "Copy JSON")
+            Text(if (copiedFeedback) stringResource(R.string.export_copied) else stringResource(R.string.export_copy))
           }
           OutlinedButton(
             onClick = {
@@ -118,11 +120,11 @@ fun EvidenceExportScreen(
           ) {
             Icon(Icons.Rounded.Share, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("Share")
+            Text(stringResource(R.string.export_share))
           }
         }
         Spacer(Modifier.height(10.dp))
-        MonoCodeBox(label = "Sanitized Evidence Payload", value = json)
+        MonoCodeBox(label = stringResource(R.string.export_payload), value = json)
       }
     }
   }
