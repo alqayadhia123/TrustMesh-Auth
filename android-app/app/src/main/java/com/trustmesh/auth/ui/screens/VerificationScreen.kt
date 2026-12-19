@@ -28,6 +28,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.trustmesh.auth.R
 import androidx.compose.ui.unit.dp
 import com.trustmesh.auth.core.network.ServerUrlValidation
 import com.trustmesh.auth.ui.TrustMeshUiState
@@ -62,9 +64,9 @@ fun VerificationScreen(
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
     SecuritySectionCard(
-      title = "TrustMesh Verifier Submission",
+      title = stringResource(R.string.verify_title),
       icon = Icons.Rounded.CloudUpload,
-      badgeText = serverResult?.statusLabel ?: "Not Submitted",
+      badgeText = serverResult?.statusLabel ?: stringResource(R.string.verify_not_submitted),
       badgeTone = when {
         serverResult == null -> StatusTone.INFO
         serverResult.verified -> StatusTone.VERIFIED
@@ -74,12 +76,12 @@ fun VerificationScreen(
     ) {
       val endpoint = (state.serverUrlValidation as? ServerUrlValidation.Valid)?.verifyUrl
         ?: state.serverUrlInput
-      KeyValueRow("Target Verifier Endpoint (POST)", endpoint, monospace = true)
-      KeyValueRow("TLS Certificate Validation", "Enforced (System TrustManager & HostnameVerifier)")
+      KeyValueRow(stringResource(R.string.verify_endpoint), endpoint, monospace = true)
+      KeyValueRow(stringResource(R.string.verify_tls), stringResource(R.string.verify_tls_enforced))
       KeyValueRow(
-        "Submission Readiness",
-        if (readyToSubmit) "Challenge, P-256 chain, and BIOMETRIC_STRONG signature ready."
-        else "Complete challenge fetch, key generation, and biometric signing first.",
+        stringResource(R.string.verify_readiness),
+        if (readyToSubmit) stringResource(R.string.verify_ready)
+        else stringResource(R.string.verify_not_ready),
       )
 
       Spacer(Modifier.height(10.dp))
@@ -92,15 +94,15 @@ fun VerificationScreen(
           CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
           Spacer(Modifier.width(8.dp))
         }
-        Text("Submit Attestation Evidence (POST /verify)")
+        Text(stringResource(R.string.verify_submit))
       }
     }
 
     if (serverResult != null) {
       SecuritySectionCard(
-        title = "Authoritative Server Result",
+        title = stringResource(R.string.verify_authoritative),
         icon = Icons.Rounded.Shield,
-        badgeText = if (serverResult.verified) "VERIFIED" else serverResult.statusLabel,
+        badgeText = if (serverResult.verified) stringResource(R.string.verify_verified) else serverResult.statusLabel,
         badgeTone = when {
           serverResult.verified -> StatusTone.VERIFIED
           serverResult.isTransportOrProtocolError -> StatusTone.WARNING
@@ -108,18 +110,18 @@ fun VerificationScreen(
         },
       ) {
         KeyValueRow(
-          "Verdict",
-          if (serverResult.verified) "VERIFIED by TrustMesh Verifier" else "REJECTED (${serverResult.statusLabel})",
+          stringResource(R.string.verify_verdict),
+          if (serverResult.verified) stringResource(R.string.verify_success) else stringResource(R.string.verify_rejected, serverResult.statusLabel),
           valueColor = if (serverResult.verified) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
         )
-        KeyValueRow("Server Observed Security Level", serverResult.observedSecurityLevel.displayName)
-        KeyValueRow("HTTP Status Code", serverResult.httpStatusCode?.toString() ?: "No HTTP response")
-        serverResult.serverRequestId?.let { KeyValueRow("Server Request ID", it, monospace = true) }
+        KeyValueRow(stringResource(R.string.verify_security_level), serverResult.observedSecurityLevel.displayName)
+        KeyValueRow(stringResource(R.string.verify_http_status), serverResult.httpStatusCode?.toString() ?: stringResource(R.string.verify_no_response))
+        serverResult.serverRequestId?.let { KeyValueRow(stringResource(R.string.verify_request_id), it, monospace = true) }
 
         if (serverResult.failureReasons.isNotEmpty()) {
           Spacer(Modifier.height(8.dp))
           Text(
-            text = "Policy Failure / Rejection Reasons:",
+            text = stringResource(R.string.verify_reasons),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.error,
           )
@@ -135,7 +137,7 @@ fun VerificationScreen(
 
         if (serverResult.policyChecks.isNotEmpty()) {
           Spacer(Modifier.height(10.dp))
-          Text("Server Policy Checks:", style = MaterialTheme.typography.titleSmall)
+          Text(stringResource(R.string.verify_checks), style = MaterialTheme.typography.titleSmall)
           serverResult.policyChecks.forEach { check ->
             Row(
               modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
@@ -166,13 +168,13 @@ fun VerificationScreen(
 
     if (preFlight != null) {
       SecuritySectionCard(
-        title = "Local ASN.1 Pre-Flight Inspection",
+        title = stringResource(R.string.verify_local_asn),
         icon = Icons.AutoMirrored.Rounded.FactCheck,
         badgeText = preFlight.observedSecurityLevel.displayName,
         badgeTone = securityLevelTone(preFlight.observedSecurityLevel),
       ) {
         Text(
-          text = "Diagnostic inspection of the local X.509 extension (OID 1.3.6.1.4.1.11129.2.1.17). Does not replace authoritative server verification.",
+          text = stringResource(R.string.verify_local_asn_detail),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -206,7 +208,7 @@ fun VerificationScreen(
       onClick = onNavigateToExport,
       modifier = Modifier.fillMaxWidth().testTag("verification_export_button"),
     ) {
-      Text("Inspect & Export Sanitized Evidence JSON")
+      Text(stringResource(R.string.verify_export))
     }
   }
 }
