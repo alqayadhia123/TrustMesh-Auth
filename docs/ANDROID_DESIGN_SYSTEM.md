@@ -30,8 +30,9 @@ Shapes: 8 dp small, 14 dp medium, 18 dp large. Security cards use a 1 dp outline
 
 - Supported app locales are declared as English (`en`) and Arabic (`ar`).
 - Compose explicitly follows the active Android configuration's RTL/LTR direction.
-- Existing Arabic translations cover navigation, top-level screen titles, biometric prompts, and the evidence chooser only.
-- Screen-body copy is not fully localized yet; all hard-coded labels and diagnostic strings must be extracted and translated before localization sign-off.
+- English and Arabic resources cover the navigation, screen titles, static labels and actions across the six screens, plus the shared attestation-pipeline component.
+- Localization remains incomplete for some server-provided diagnostics and policy details, model-derived status labels, and dynamic errors. Technical identifiers, URLs, hashes, certificate data, and JSON remain unchanged by design.
+- Source-level resource-key checks found matching keys in both locale files; Android compilation and physical-device visual validation are still required.
 - Review numeric identifiers, URLs, hashes, certificate subjects, JSON, and cryptographic values for correct bidi isolation/readability. Never reverse or translate protocol values.
 
 ## Security UX invariants
