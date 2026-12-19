@@ -179,4 +179,22 @@
     <string name="export_copy">Copy JSON</string>
     <string name="export_share">Share</string>
     <string name="export_payload">Sanitized Evidence Payload</string>
+    <!-- Shared security components and pipeline states -->
+    <string name="component_pipeline_title">Attestation Pipeline</string>
+    <string name="component_no_key">No Key</string>
+    <string name="component_step_probe">Probe</string>
+    <string name="component_step_challenge">Challenge</string>
+    <string name="component_step_keystore">Keystore</string>
+    <string name="component_step_biometric">Biometric</string>
+    <string name="component_step_verified">Verified</string>
+    <string name="pipeline_ready">Ready for Attestation</string>
+    <string name="pipeline_capabilities">Capabilities Inspected</string>
+    <string name="pipeline_challenge">Server Challenge Ready</string>
+    <string name="pipeline_key_generated">Key Pair &amp; Chain Generated</string>
+    <string name="pipeline_key_failed">Key Policy / Hardware Failure</string>
+    <string name="pipeline_biometric_signed">Biometric Signature Ready</string>
+    <string name="pipeline_biometric_cancelled">Biometric Cancelled / Failed</string>
+    <string name="pipeline_server_verified">Server Verified</string>
+    <string name="pipeline_server_rejected">Server Rejected</string>
+    <string name="pipeline_verifier_error">Verifier Communication Error</string>
 </resources>
