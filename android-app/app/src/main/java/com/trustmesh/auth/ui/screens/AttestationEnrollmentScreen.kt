@@ -32,6 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.trustmesh.auth.R
 import androidx.compose.ui.unit.dp
 import com.trustmesh.auth.core.model.RequestedKeyTier
 import com.trustmesh.auth.core.network.ServerUrlValidation
@@ -65,15 +67,15 @@ fun AttestationEnrollmentScreen(
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
     SecuritySectionCard(
-      title = "1. TrustMesh Server & Fresh Challenge",
+      title = stringResource(R.string.enroll_server_challenge),
       icon = Icons.Rounded.CloudDownload,
-      badgeText = state.challenge?.source?.name ?: "No Challenge",
+      badgeText = state.challenge?.source?.name ?: stringResource(R.string.enroll_no_challenge),
       badgeTone = if (state.challenge != null) StatusTone.VERIFIED else StatusTone.WARNING,
     ) {
       OutlinedTextField(
         value = state.serverUrlInput,
         onValueChange = onServerUrlChange,
-        label = { Text("Verifier Base URL (HTTPS for physical device)") },
+        label = { Text(stringResource(R.string.enroll_verifier_url)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth().testTag("enrollment_server_url_input"),
       )
@@ -82,7 +84,7 @@ fun AttestationEnrollmentScreen(
         FilterChip(
           selected = state.serverUrlInput == ServerUrlValidator.DEFAULT_EMULATOR_BASE_URL,
           onClick = { onServerUrlChange(ServerUrlValidator.DEFAULT_EMULATOR_BASE_URL) },
-          label = { Text("Emulator 10.0.2.2:8765") },
+          label = { Text(stringResource(R.string.enroll_emulator_url)) },
           modifier = Modifier.testTag("chip_emulator_url"),
         )
       }
@@ -114,7 +116,7 @@ fun AttestationEnrollmentScreen(
           CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
           Spacer(Modifier.width(8.dp))
         }
-        Text("Fetch Fresh Server Challenge")
+        Text(stringResource(R.string.enroll_fetch_challenge))
       }
 
       Spacer(Modifier.height(6.dp))
@@ -122,7 +124,7 @@ fun AttestationEnrollmentScreen(
         onClick = { showManualChallenge = !showManualChallenge },
         modifier = Modifier.fillMaxWidth().testTag("toggle_manual_challenge_button"),
       ) {
-        Text(if (showManualChallenge) "Hide Out-of-Band Challenge Input" else "Enter Out-of-Band Server Challenge")
+        Text(if (showManualChallenge) stringResource(R.string.enroll_hide_manual) else stringResource(R.string.enroll_enter_manual))
       }
 
       if (showManualChallenge) {
@@ -130,7 +132,7 @@ fun AttestationEnrollmentScreen(
         OutlinedTextField(
           value = manualChallengeInput,
           onValueChange = { manualChallengeInput = it },
-          label = { Text("Server-Issued Challenge (Base64)") },
+          label = { Text(stringResource(R.string.enroll_server_challenge_b64)) },
           modifier = Modifier.fillMaxWidth().testTag("manual_challenge_input"),
         )
         Spacer(Modifier.height(6.dp))
@@ -138,7 +140,7 @@ fun AttestationEnrollmentScreen(
           onClick = { onApplyManualChallenge(manualChallengeInput) },
           modifier = Modifier.fillMaxWidth().testTag("apply_manual_challenge_button"),
         ) {
-          Text("Apply Challenge Bytes")
+          Text(stringResource(R.string.enroll_apply_challenge))
         }
       }
 
@@ -153,20 +155,20 @@ fun AttestationEnrollmentScreen(
 
       state.challenge?.let { ch ->
         Spacer(Modifier.height(10.dp))
-        MonoCodeBox(label = "Attestation Challenge (Base64)", value = ch.challengeBase64)
+        MonoCodeBox(label = stringResource(R.string.enroll_attestation_b64), value = ch.challengeBase64)
         Spacer(Modifier.height(6.dp))
-        MonoCodeBox(label = "Exact Challenge Bytes (Hex)", value = ch.challengeHex)
+        MonoCodeBox(label = stringResource(R.string.enroll_challenge_hex), value = ch.challengeHex)
       }
     }
 
     SecuritySectionCard(
-      title = "2. P-256 Hardware Key Enrollment",
+      title = stringResource(R.string.enroll_key_enrollment),
       icon = Icons.Rounded.Key,
       badgeText = state.requestedKeyTier.name,
       badgeTone = StatusTone.INFO,
     ) {
       Text(
-        text = "Select Hardware Security Tier (no silent fallback):",
+        text = stringResource(R.string.enroll_select_tier),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -178,20 +180,20 @@ fun AttestationEnrollmentScreen(
         FilterChip(
           selected = state.requestedKeyTier == RequestedKeyTier.STRONGBOX,
           onClick = { onSelectKeyTier(RequestedKeyTier.STRONGBOX) },
-          label = { Text("StrongBox") },
+          label = { Text(stringResource(R.string.enroll_strongbox)) },
           modifier = Modifier.testTag("tier_strongbox_chip"),
         )
         FilterChip(
           selected = state.requestedKeyTier == RequestedKeyTier.TEE,
           onClick = { onSelectKeyTier(RequestedKeyTier.TEE) },
-          label = { Text("TEE Only") },
+          label = { Text(stringResource(R.string.enroll_tee_only)) },
           modifier = Modifier.testTag("tier_tee_chip"),
         )
       }
 
       KeyValueRow(
-        label = "Cryptographic Spec",
-        value = "EC secp256r1 (P-256) • SHA-256 • SIGN|VERIFY • BIOMETRIC_STRONG (0s per-op)",
+        label = stringResource(R.string.enroll_crypto_spec),
+        value = stringResource(R.string.enroll_crypto_spec_detail),
       )
 
       Spacer(Modifier.height(10.dp))
@@ -204,7 +206,7 @@ fun AttestationEnrollmentScreen(
           CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
           Spacer(Modifier.width(8.dp))
         }
-        Text("Generate Attested P-256 Key")
+        Text(stringResource(R.string.enroll_generate_key))
       }
 
       state.keyGenerationError?.let { err ->
@@ -220,19 +222,19 @@ fun AttestationEnrollmentScreen(
 
     state.enrolledKey?.let { key ->
       SecuritySectionCard(
-        title = "3. Key Generation Outcome & Chain",
+        title = stringResource(R.string.enroll_key_outcome),
         icon = Icons.Rounded.Security,
         badgeText = key.observedSecurityLevel.displayName,
         badgeTone = securityLevelTone(key.observedSecurityLevel),
       ) {
-        KeyValueRow("Keystore Alias", key.alias, monospace = true)
-        KeyValueRow("Requested Tier", key.requestedTier.displayName)
-        KeyValueRow("Observed Security Level", key.observedSecurityLevel.displayName)
-        KeyValueRow("KeyInfo Security Label", key.keyInfoSecurityLevelLabel, monospace = true)
-        MonoCodeBox(label = "SPKI Public Key (Base64)", value = key.publicKeySpkiBase64)
+        KeyValueRow(stringResource(R.string.enroll_keystore_alias), key.alias, monospace = true)
+        KeyValueRow(stringResource(R.string.enroll_requested_tier), key.requestedTier.displayName)
+        KeyValueRow(stringResource(R.string.enroll_observed_level), key.observedSecurityLevel.displayName)
+        KeyValueRow(stringResource(R.string.enroll_keyinfo_label), key.keyInfoSecurityLevelLabel, monospace = true)
+        MonoCodeBox(label = stringResource(R.string.enroll_spki), value = key.publicKeySpkiBase64)
         Spacer(Modifier.height(8.dp))
         Text(
-          text = "Exported Certificate Chain (Leaf First — ${key.certificateSummaries.size} certificates)",
+          text = stringResource(R.string.enroll_certificate_chain),
           style = MaterialTheme.typography.titleSmall,
         )
         key.certificateSummaries.forEach { cert ->
@@ -250,7 +252,7 @@ fun AttestationEnrollmentScreen(
         ) {
           Icon(Icons.Rounded.Link, contentDescription = null)
           Spacer(Modifier.width(8.dp))
-          Text("Proceed to Biometric Signing")
+          Text(stringResource(R.string.enroll_proceed_biometric))
         }
       }
     }
