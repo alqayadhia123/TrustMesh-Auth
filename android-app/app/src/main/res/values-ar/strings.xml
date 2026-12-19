@@ -180,4 +180,22 @@
     <string name="export_copy">نسخ JSON</string>
     <string name="export_share">مشاركة</string>
     <string name="export_payload">حمولة الأدلة المنقّحة</string>
+    <!-- Shared security components and pipeline states -->
+    <string name="component_pipeline_title">مسار إثبات الجهاز</string>
+    <string name="component_no_key">لا يوجد مفتاح</string>
+    <string name="component_step_probe">فحص</string>
+    <string name="component_step_challenge">تحدٍ</string>
+    <string name="component_step_keystore">مخزن المفاتيح</string>
+    <string name="component_step_biometric">قياسات حيوية</string>
+    <string name="component_step_verified">تم التحقق</string>
+    <string name="pipeline_ready">جاهز لإثبات الجهاز</string>
+    <string name="pipeline_capabilities">تم فحص الإمكانات</string>
+    <string name="pipeline_challenge">تحدي الخادم جاهز</string>
+    <string name="pipeline_key_generated">تم إنشاء زوج المفاتيح والسلسلة</string>
+    <string name="pipeline_key_failed">إخفاق سياسة المفتاح / العتاد</string>
+    <string name="pipeline_biometric_signed">التوقيع البيومتري جاهز</string>
+    <string name="pipeline_biometric_cancelled">تم إلغاء القياسات الحيوية / فشلها</string>
+    <string name="pipeline_server_verified">تم التحقق من الخادم</string>
+    <string name="pipeline_server_rejected">رفض الخادم</string>
+    <string name="pipeline_verifier_error">خطأ في الاتصال بالمدقّق</string>
 </resources>
