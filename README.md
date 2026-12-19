@@ -30,6 +30,12 @@ Explore the code:
 - [Architecture and trust boundaries](docs/ARCHITECTURE.md)
 - [Device evidence plan](docs/DEVICE_ATTESTATION_EVIDENCE.md)
 
+## Policy interface prototype
+
+A hosted policy interface prototype is available at [TrustMesh Policies](https://swinging-trust-mesh-guard.base44.app/policies).
+
+This is an externally hosted companion prototype supplied by the project owner. It is linked here for policy review and demonstration only; this repository does not currently establish that the hosted interface is connected to the TrustMesh backend, that its settings are enforced by the verifier, or that changes are persisted as production policy. The server-side verifier and backend remain the security enforcement boundary.
+
 ## How the verification flow is intended to work
 
 1. The client requests a fresh, server-generated challenge.
