@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-12-19T00:15:26.315Z",
+  "source": null,
+  "disclaimer": "Research benchmark only — NOT production fraud validation. Does not replace Android Keystore attestation, TEE/StrongBox, biometrics, SIM swap checks, or backend authorization.",
+  "dataset": {
+    "totalRows": 31269264,
+    "atoCases": 141,
+    "rttMissingNonAtoPct": 95.92,
+    "rttMissingAtoPct": 99.29,
+    "rttMissingAtoCases": 140,
+    "atoCasesTotal": 141,
+    "futureNegativePartition": 428714
+  },
+  "splits": [
+    {
+      "key": "train",
+      "label": "Train",
+      "rows": 518379,
+      "ato": 86,
+      "note": "Sampled"
+    },
+    {
+      "key": "val",
+      "label": "Validation",
+      "rows": 433433,
+      "ato": 33,
+      "note": "Sampled"
+    },
+    {
+      "key": "test",
+      "label": "Test",
+      "rows": 540387,
+      "ato": 22,
+      "note": "540,365 negatives"
+    },
+    {
+      "key": "future",
+      "label": "Future",
+      "rows": 428714,
+      "ato": 0,
+      "note": "Negative-only"
+    }
+  ],
+  "status": "not_run",
+  "checked_rows": 0,
+  "error_count": 0,
+  "warning_count": 0,
+  "issues": [],
+  "results": []
+}
