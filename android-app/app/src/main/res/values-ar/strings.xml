@@ -27,4 +27,65 @@
 
     <!-- Export -->
     <string name="share_evidence_chooser">تصدير أدلة إثبات الجهاز بعد تنقيحها</string>
+    <!-- Dashboard and hardware capability screens -->
+    <string name="dash_enroll_key">تسجيل مفتاح</string>
+    <string name="dash_reprobe">إعادة الفحص</string>
+    <string name="dash_capability_summary">ملخص إمكانات الجهاز</string>
+    <string name="dash_scanning">جارٍ الفحص</string>
+    <string name="dash_inspecting">جارٍ فحص مخزن مفاتيح Android وإمكانات القياسات الحيوية...</string>
+    <string name="dash_device_model">طراز الجهاز</string>
+    <string name="dash_android_keystore">مخزن مفاتيح Android</string>
+    <string name="dash_available">متاح (موفّر AndroidKeyStore نشط)</string>
+    <string name="dash_unavailable">غير متاح</string>
+    <string name="dash_strongbox_hsm">وحدة أمان StrongBox</string>
+    <string name="dash_strongbox_supported">مدعوم (الميزة FEATURE_STRONGBOX_KEYSTORE = true)</string>
+    <string name="dash_tee_keystore">مخزن مفاتيح TEE</string>
+    <string name="dash_tee_available">متاح (منفصل عن StrongBox)</string>
+    <string name="dash_biometric">القياسات الحيوية (BIOMETRIC_STRONG)</string>
+    <string name="dash_inspect_hardware">فحص تفاصيل العتاد وسياسة البدائل</string>
+    <string name="dash_apk_identity">هوية APK وأدلة التوقيع</string>
+    <string name="dash_loading">جارٍ التحميل</string>
+    <string name="dash_release_signed">موقّع بإصدار إنتاجي</string>
+    <string name="dash_debug_build">نسخة تصحيح</string>
+    <string name="dash_application_id">معرّف التطبيق</string>
+    <string name="dash_app_version">إصدار التطبيق</string>
+    <string name="dash_signing_subject">موضوع شهادة التوقيع</string>
+    <string name="dash_production_signing">حالة توقيع الإنتاج</string>
+    <string name="dash_production_signed">تم اكتشاف شهادة توقيع إصدار إنتاجي.</string>
+    <string name="dash_debug_signed">تم اكتشاف شهادة توقيع تصحيح. لا يجوز اعتبارها دليلاً على هوية إصدار إنتاجي.</string>
+    <string name="dash_runtime_sha">بصمة SHA-256 لشهادة التوقيع وقت التشغيل</string>
+    <string name="dash_session_audit">الجلسة الحالية وسجل التدقيق</string>
+    <string name="dash_no_events">لم تُسجّل أحداث إثبات حتى الآن.</string>
+    <string name="dash_verification_boundaries">حدود التحقق</string>
+    <string name="dash_zero_trust">انعدام الثقة</string>
+    <string name="dash_hardware_validation">يتطلب التحقق من العتاد جهاز Android فعلياً ينشئ سلسلة شهادات إثبات من Android Keystore ويتحقق منها خادم TrustMesh.</string>
+    <string name="hw_strongbox_title">وحدة أمان العتاد StrongBox</string>
+    <string name="hw_supported">مدعوم</string>
+    <string name="hw_unsupported">غير مدعوم</string>
+    <string name="hw_feature_flag">علامة ميزة PackageManager</string>
+    <string name="hw_min_os">الحد الأدنى لإصدار النظام</string>
+    <string name="hw_diagnostic_reason">سبب عدم دعم StrongBox / التشخيص</string>
+    <string name="hw_tee_title">بيئة التنفيذ الموثوقة (TEE)</string>
+    <string name="hw_available">متاح</string>
+    <string name="hw_tee_status">حالة TEE</string>
+    <string name="hw_pending_scan">بانتظار الفحص</string>
+    <string name="hw_separation">ضمان الفصل</string>
+    <string name="hw_separation_detail">يميز TrustMesh بدقة بين TEE ‏(SecurityLevel=1) وStrongBox ‏(SecurityLevel=2). ولا يُصنّف مفتاح TEE على أنه StrongBox.</string>
+    <string name="hw_no_fallback">سياسة منع الانتقال الصامت</string>
+    <string name="hw_enforced">مطبّقة</string>
+    <string name="hw_fallback_strongbox">• يؤدي طلب StrongBox على جهاز غير داعم إلى فشل صريح عبر StrongBoxUnavailableException أو خطأ غياب الميزة.</string>
+    <string name="hw_fallback_software">• يُسجّل التحول إلى مفاتيح مدعومة برمجياً (SecurityLevel=0 أو isInsideSecureHardware=false) فوراً كإخفاق في السياسة.</string>
+    <string name="hw_fallback_emulator">• تستخدم المحاكيات عادةً KeyMint برمجياً أو افتراضياً؛ ولا يغني اختبار المحاكي عن التحقق من العتاد الفعلي.</string>
+    <string name="hw_last_key">فحص آخر مفتاح مسجّل</string>
+    <string name="hw_requested_tier">المستوى المطلوب</string>
+    <string name="hw_observed_level">مستوى الأمان المرصود</string>
+    <string name="hw_keyinfo_label">تصنيف أمان KeyInfo</string>
+    <string name="hw_inside_secure">داخل عتاد آمن</string>
+    <string name="hw_attestation_level">مستوى أمان الإثبات (OID)</string>
+    <string name="hw_keymint_level">مستوى أمان KeyMint/Keymaster (OID)</string>
+    <string name="hw_verified_boot">حالة الإقلاع الموثّق</string>
+    <string name="hw_bootloader_locked">أداة تحميل النظام مقفلة</string>
+    <string name="hw_unknown">غير معروف</string>
+    <string name="hw_software_failure">إخفاق مسجّل: أنشأ Keystore مفتاحاً مدعوماً برمجياً.</string>
+    <string name="hw_reprobe">إعادة فحص إمكانات العتاد</string>
 </resources>
