@@ -27,3 +27,7 @@ Kotlin verifier build. The Python backend remains managed by Python tooling
 against the Kotlin verifier.
 
 CI workflow: `.github/workflows/attestation-verifier-ci.yml`.
+
+## Upload and validation audit
+
+See [the 2026-12-19 upload audit](docs/UPLOAD_AUDIT_2026-12-19.md) for the reviewed v0.6.4 archives, reproducible backend test results, and the current Android CI blocker.
