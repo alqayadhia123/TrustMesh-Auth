@@ -2,10 +2,21 @@
 
 Native Android security application written in Kotlin and Jetpack Compose for hardware-backed Android Keystore P-256 key attestation, StrongBox vs TEE separation, per-operation `BIOMETRIC_STRONG` cryptographic signing, sanitized evidence export, and TrustMesh verifier integration.
 
-## Unresolved External Inputs
+## Product Reference & Integration Boundary
 
-- `https://github.com/alqayadhia123/TrustMesh-Auth` — Not publicly accessible / not present in workspace; built from the supplied workspace template and detailed requirements.
-- `https://claude.ai/share/4f622541-67df-4ca1-96ae-9c96c4bc58f2` — Shared reference URL is inaccessible from this environment; no contents were fabricated or inferred.
+- **Base44 product reference:** https://swinging-trust-mesh-guard.base44.app/
+- **Source repository:** https://github.com/alqayadhia123/TrustMesh-Auth
+- The Android client is a native companion application; it does not embed the Base44 website in a WebView.
+- The Base44 sign-in action currently opens the hosted login page in the browser. This is navigation only, not verified SSO, token exchange, or shared-session integration.
+- No Base44 API contract, OAuth/OIDC issuer configuration, or server-side session bridge is assumed. Implement that integration only after its official export/API/auth configuration is available and reviewed.
+- The hosted website could not be inspected from the build environment; exact visual parity with its current pages is therefore not claimed.
+
+## Localization
+
+- English remains the default resource set in `res/values/strings.xml`.
+- Arabic navigation, screen titles, biometric prompt, and evidence-share chooser resources are provided in `res/values-ar/strings.xml`; Android selects them when the device locale is Arabic.
+- The existing screen-body copy still contains English literals and requires a separate resource-extraction pass before claiming complete Arabic localization.
+- The manifest enables RTL layout mirroring. Validate Arabic rendering on an Arabic-locale emulator and physical device before release.
 
 ## Application Identity & Signing Policy
 
