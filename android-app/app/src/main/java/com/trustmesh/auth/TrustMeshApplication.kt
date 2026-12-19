@@ -10,7 +10,7 @@ class TrustMeshApplication : Application() {
   override fun onCreate() {
     super.onCreate()
     val token = BuildConfig.POSTHOG_PROJECT_TOKEN.trim()
-    if (token.isEmpty()) return
+    if (token.isEmpty() || token == "disabled") return
 
     val config = PostHogAndroidConfig(
       projectToken = token,
