@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Dashboard
@@ -26,12 +28,14 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,6 +55,8 @@ import com.trustmesh.auth.ui.screens.DashboardScreen
 import com.trustmesh.auth.ui.screens.EvidenceExportScreen
 import com.trustmesh.auth.ui.screens.HardwareCapabilityScreen
 import com.trustmesh.auth.ui.screens.VerificationScreen
+
+private const val BASE44_LOGIN_URL = "https://swinging-trust-mesh-guard.base44.app/login?returnTo=%2F&from_url=%2F"
 
 object TrustMeshRoutes {
   const val ROUTE_DASHBOARD = "dashboard"
@@ -123,6 +129,7 @@ fun TrustMeshApp(
   val navController = rememberNavController()
   val navBackStackEntry by navController.currentBackStackEntryAsState()
   val currentDestination = navBackStackEntry?.destination
+  val context = LocalContext.current
 
   val activeItem = NAV_ITEMS.firstOrNull { item ->
     currentDestination?.hierarchy?.any { it.route == item.route } == true
@@ -152,6 +159,17 @@ fun TrustMeshApp(
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )
+          },
+          actions = {
+            TextButton(
+              onClick = {
+                context.startActivity(
+                  Intent(Intent.ACTION_VIEW, Uri.parse(BASE44_LOGIN_URL)),
+                )
+              },
+            ) {
+              Text(stringResource(R.string.action_sign_in))
+            }
           },
           colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.background,
