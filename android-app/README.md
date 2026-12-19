@@ -13,17 +13,12 @@ Native Android security application written in Kotlin and Jetpack Compose for ha
 
 ## Localization
 
-- English (`en`) and Arabic (`ar`) are declared as supported per-app locales through `res/xml/locales_config.xml` and the application manifest. Android 13+ exposes the app-language selector in system settings.
-- Compose layout direction follows the active Android configuration, explicitly providing RTL for RTL locales and LTR otherwise.
-- Arabic resources currently cover app navigation, screen titles, biometric prompt copy, and the evidence-share chooser.
-- **Translation is not complete:** several screen-body labels, diagnostics, status messages, and action strings remain hard-coded in English. Do not describe the application as fully localized until these are moved into resources and reviewed in both locales.
-- Visual RTL validation on physical phones and app-language switching tests remain outstanding.
-
-
-- English remains the default resource set in `res/values/strings.xml`.
-- Arabic navigation, screen titles, biometric prompt, and evidence-share chooser resources are provided in `res/values-ar/strings.xml`; Android selects them when the device locale is Arabic.
-- The existing screen-body copy still contains English literals and requires a separate resource-extraction pass before claiming complete Arabic localization.
-- The manifest enables RTL layout mirroring. Validate Arabic rendering on an Arabic-locale emulator and physical device before release.
+- English (`en`) and Arabic (`ar`) are declared as per-app locales through `res/xml/locales_config.xml` and the application manifest. Android 13+ exposes the app-language selector in system settings.
+- Compose layout direction follows the active Android configuration, explicitly providing RTL for Arabic and LTR otherwise.
+- English and Arabic string resources now cover navigation, top-level screen titles, the dashboard, hardware capability, attestation enrollment, biometric authentication, verifier submission, evidence export, and the shared attestation-pipeline component.
+- The resource extraction is **not yet complete**: server-provided diagnostics and policy details, some model-derived status labels, dynamic error messages, and technical/runtime values may still appear in English. Cryptographic identifiers, protocol values, URLs, hashes, certificate data, and JSON are intentionally preserved rather than translated.
+- Static resource keys used by the six screens and shared pipeline component were checked against both locale resource files; no missing keys or duplicate English keys were found in that source-level check. This is not a substitute for an Android resource compilation.
+- Physical-device RTL/LTR rendering, app-language switching, font scaling, bidi handling, and screenshot review remain outstanding.
 
 ## Application Identity & Signing Policy
 
