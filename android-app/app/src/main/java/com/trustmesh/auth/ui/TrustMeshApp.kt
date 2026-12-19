@@ -31,8 +31,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
+import android.view.View
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -145,6 +150,10 @@ fun TrustMeshApp(
     }
   }
 
+  val isRtl = LocalConfiguration.current.layoutDirection == View.LAYOUT_DIRECTION_RTL
+  CompositionLocalProvider(
+    LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+  ) {
   BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     val useRail = maxWidth >= 700.dp
 
@@ -283,5 +292,5 @@ fun TrustMeshApp(
         }
       }
     }
-  }
+    }
 }
