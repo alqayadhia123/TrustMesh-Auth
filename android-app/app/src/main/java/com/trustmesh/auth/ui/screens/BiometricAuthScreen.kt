@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.trustmesh.auth.R
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.trustmesh.auth.core.crypto.BiometricAuthController
@@ -59,39 +61,39 @@ fun BiometricAuthScreen(
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
     SecuritySectionCard(
-      title = "BIOMETRIC_STRONG Enforcement",
+      title = stringResource(R.string.bio_enforcement),
       icon = Icons.Rounded.Fingerprint,
-      badgeText = bioCap?.label ?: "Checking",
+      badgeText = bioCap?.label ?: stringResource(R.string.bio_checking),
       badgeTone = if (bioCap?.isStrongAvailable == true) StatusTone.VERIFIED else StatusTone.WARNING,
     ) {
-      KeyValueRow("Authenticator Class", "BIOMETRIC_STRONG (Class 3 only — DEVICE_CREDENTIAL disallowed)")
-      KeyValueRow("Auth Validity Duration", "0 seconds (Per-operation cryptographic authentication required)")
-      KeyValueRow("Status Detail", bioCap?.detail ?: "Checking BiometricManager...")
+      KeyValueRow(stringResource(R.string.bio_authenticator_class), stringResource(R.string.bio_authenticator_detail))
+      KeyValueRow(stringResource(R.string.bio_validity), stringResource(R.string.bio_validity_detail))
+      KeyValueRow(stringResource(R.string.bio_status_detail), bioCap?.detail ?: stringResource(R.string.bio_checking_manager))
       if (key != null) {
-        KeyValueRow("Bound Keystore Alias", key.alias, monospace = true)
-        KeyValueRow("Observed Key Security Level", key.observedSecurityLevel.displayName)
+        KeyValueRow(stringResource(R.string.bio_key_alias), key.alias, monospace = true)
+        KeyValueRow(stringResource(R.string.bio_key_level), key.observedSecurityLevel.displayName)
       } else {
         KeyValueRow(
-          "Bound Keystore Alias",
-          "None — generate an attested P-256 key in Enrollment first.",
+          stringResource(R.string.bio_key_alias),
+          stringResource(R.string.bio_no_key),
           valueColor = MaterialTheme.colorScheme.tertiary,
         )
       }
     }
 
     SecuritySectionCard(
-      title = "Challenge Signing Payload",
+      title = stringResource(R.string.bio_signing_payload),
       icon = Icons.Rounded.Lock,
-      badgeText = if (sig != null) "Signed" else "Pending",
+      badgeText = if (sig != null) stringResource(R.string.bio_signed) else stringResource(R.string.bio_pending),
       badgeTone = if (sig != null) StatusTone.VERIFIED else StatusTone.INFO,
     ) {
       if (challenge != null) {
-        MonoCodeBox(label = "Challenge Bytes to Sign (Base64)", value = challenge.challengeBase64)
+        MonoCodeBox(label = stringResource(R.string.bio_challenge_b64), value = challenge.challengeBase64)
         Spacer(Modifier.height(6.dp))
-        MonoCodeBox(label = "Challenge Bytes (Hex)", value = challenge.challengeHex)
+        MonoCodeBox(label = stringResource(R.string.bio_challenge_hex), value = challenge.challengeHex)
       } else {
         Text(
-          text = "No challenge loaded. Fetch a challenge and generate a key on the Enroll screen.",
+          text = stringResource(R.string.bio_no_challenge),
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -104,13 +106,13 @@ fun BiometricAuthScreen(
           val activity = context.findFragmentActivity()
           if (activity == null) {
             onBiometricOutcome(
-              BiometricSigningOutcome.Error(-10, "Host activity is not a FragmentActivity.")
+              BiometricSigningOutcome.Error(-10, stringResource(R.string.bio_fragment_error))
             )
             return@Button
           }
           if (challenge == null || key == null) {
             onBiometricOutcome(
-              BiometricSigningOutcome.Error(-11, "Challenge and attested key are required before signing.")
+              BiometricSigningOutcome.Error(-11, stringResource(R.string.bio_prerequisite_error))
             )
             return@Button
           }
@@ -140,7 +142,7 @@ fun BiometricAuthScreen(
       ) {
         Icon(Icons.Rounded.Fingerprint, contentDescription = null)
         Spacer(Modifier.width(8.dp))
-        Text("Authenticate (BIOMETRIC_STRONG) & Sign")
+        Text(stringResource(R.string.bio_sign_button))
       }
 
       state.biometricStatusMessage?.let { msg ->
@@ -156,15 +158,15 @@ fun BiometricAuthScreen(
 
     if (sig != null) {
       SecuritySectionCard(
-        title = "Cryptographic Signature Output",
+        title = stringResource(R.string.bio_signature_output),
         icon = Icons.Rounded.CheckCircle,
-        badgeText = if (sig.localPublicKeyVerified) "SPKI Verified" else "Mismatch",
+        badgeText = if (sig.localPublicKeyVerified) stringResource(R.string.bio_spki_verified) else stringResource(R.string.bio_mismatch),
         badgeTone = if (sig.localPublicKeyVerified) StatusTone.VERIFIED else StatusTone.ERROR,
       ) {
-        KeyValueRow("Signature Algorithm", sig.algorithm, monospace = true)
-        MonoCodeBox(label = "ECDSA Signature (Base64)", value = sig.signatureBase64)
+        KeyValueRow(stringResource(R.string.bio_signature_algorithm), sig.algorithm, monospace = true)
+        MonoCodeBox(label = stringResource(R.string.bio_signature_b64), value = sig.signatureBase64)
         Spacer(Modifier.height(6.dp))
-        MonoCodeBox(label = "ECDSA Signature (Hex)", value = sig.signatureHex)
+        MonoCodeBox(label = stringResource(R.string.bio_signature_hex), value = sig.signatureHex)
         Spacer(Modifier.height(10.dp))
         Button(
           onClick = onNavigateToVerification,
@@ -172,7 +174,7 @@ fun BiometricAuthScreen(
         ) {
           Icon(Icons.Rounded.Verified, contentDescription = null)
           Spacer(Modifier.width(8.dp))
-          Text("Proceed to Server Verification")
+          Text(stringResource(R.string.bio_proceed_verify))
         }
       }
     }
