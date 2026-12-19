@@ -22,6 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.trustmesh.auth.R
 import androidx.compose.ui.unit.dp
 import com.trustmesh.auth.core.model.SecurityLevel
 import com.trustmesh.auth.ui.TrustMeshUiState
@@ -47,22 +49,22 @@ fun HardwareCapabilityScreen(
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
     SecuritySectionCard(
-      title = "StrongBox Hardware Security Module",
+      title = stringResource(R.string.hw_strongbox_title),
       icon = Icons.Rounded.Security,
-      badgeText = if (caps?.strongBoxFeatureSupported == true) "Supported" else "Unsupported",
+      badgeText = if (caps?.strongBoxFeatureSupported == true) stringResource(R.string.hw_supported) else stringResource(R.string.hw_unsupported),
       badgeTone = if (caps?.strongBoxFeatureSupported == true) StatusTone.VERIFIED else StatusTone.WARNING,
     ) {
       KeyValueRow(
-        label = "PackageManager Feature Flag",
+        label = stringResource(R.string.hw_feature_flag),
         value = "FEATURE_STRONGBOX_KEYSTORE = ${caps?.strongBoxFeatureSupported ?: false}",
         monospace = true,
       )
       KeyValueRow(
-        label = "Minimum OS Requirement",
+        label = stringResource(R.string.hw_min_os),
         value = "Android 9 (API 28) — Device is API ${caps?.androidApiLevel ?: 0}",
       )
       KeyValueRow(
-        label = "StrongBox Unsupported / Diagnostic Reason",
+        label = stringResource(R.string.hw_diagnostic_reason),
         value = caps?.strongBoxUnsupportedReason
           ?: "StrongBox hardware feature is advertised. Final proof requires generating an attested key and inspecting OID 1.3.6.1.4.1.11129.2.1.17.",
         valueColor = if (caps?.strongBoxUnsupportedReason != null) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
@@ -70,31 +72,31 @@ fun HardwareCapabilityScreen(
     }
 
     SecuritySectionCard(
-      title = "Trusted Execution Environment (TEE)",
+      title = stringResource(R.string.hw_tee_title),
       icon = Icons.Rounded.Memory,
-      badgeText = if (caps?.teeAvailable == true) "Available" else "Unavailable",
+      badgeText = if (caps?.teeAvailable == true) stringResource(R.string.hw_available) else stringResource(R.string.dash_unavailable),
       badgeTone = if (caps?.teeAvailable == true) StatusTone.INFO else StatusTone.ERROR,
     ) {
       KeyValueRow(
-        label = "TEE Status",
-        value = caps?.teeStatusDetail ?: "Pending scan",
+        label = stringResource(R.string.hw_tee_status),
+        value = caps?.teeStatusDetail ?: stringResource(R.string.hw_pending_scan),
       )
       KeyValueRow(
-        label = "Separation Guarantee",
-        value = "TrustMesh strictly distinguishes TEE (SecurityLevel=1) from StrongBox (SecurityLevel=2). A TEE key is never labeled as StrongBox.",
+        label = stringResource(R.string.hw_separation),
+        value = stringResource(R.string.hw_separation_detail),
       )
     }
 
     SecuritySectionCard(
-      title = "No Silent Fallback Policy",
+      title = stringResource(R.string.hw_no_fallback),
       icon = Icons.Rounded.Block,
-      badgeText = "Enforced",
+      badgeText = stringResource(R.string.hw_enforced),
       badgeTone = StatusTone.VERIFIED,
     ) {
       Text(
         text = "• Requesting StrongBox on an unsupported device fails explicitly with StrongBoxUnavailableException or missing feature error.\n" +
           "• Downgrading to software-backed keys (SecurityLevel=0 or isInsideSecureHardware=false) is immediately flagged as a policy failure.\n" +
-          "• Emulators typically run software or virtualized KeyMint; emulator validation never substitutes for physical hardware validation.",
+          stringResource(R.string.hw_fallback_emulator),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -102,29 +104,29 @@ fun HardwareCapabilityScreen(
 
     if (enrolled != null) {
       SecuritySectionCard(
-        title = "Last Enrolled Key Inspection",
+        title = stringResource(R.string.hw_last_key),
         icon = Icons.Rounded.Memory,
         badgeText = enrolled.observedSecurityLevel.displayName,
         badgeTone = securityLevelTone(enrolled.observedSecurityLevel),
       ) {
-        KeyValueRow("Requested Tier", enrolled.requestedTier.displayName)
-        KeyValueRow("Observed Security Level", enrolled.observedSecurityLevel.displayName)
-        KeyValueRow("KeyInfo Security Label", enrolled.keyInfoSecurityLevelLabel, monospace = true)
+        KeyValueRow(stringResource(R.string.hw_requested_tier), enrolled.requestedTier.displayName)
+        KeyValueRow(stringResource(R.string.hw_observed_level), enrolled.observedSecurityLevel.displayName)
+        KeyValueRow(stringResource(R.string.hw_keyinfo_label), enrolled.keyInfoSecurityLevelLabel, monospace = true)
         KeyValueRow(
-          "Inside Secure Hardware",
+          stringResource(R.string.hw_inside_secure),
           (enrolled.keyInfoInsideSecureHardware ?: false).toString(),
           valueColor = if (enrolled.keyInfoInsideSecureHardware == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
         )
         enrolled.parsedExtension?.let { ext ->
-          KeyValueRow("Attestation SecurityLevel (OID)", ext.attestationSecurityLevel.displayName)
-          KeyValueRow("KeyMint/Keymaster SecurityLevel (OID)", ext.keymasterSecurityLevel.displayName)
-          KeyValueRow("Verified Boot State", ext.verifiedBootState.displayName)
-          KeyValueRow("Device Bootloader Locked", ext.deviceLocked?.toString() ?: "Unknown")
+          KeyValueRow(stringResource(R.string.hw_attestation_level), ext.attestationSecurityLevel.displayName)
+          KeyValueRow(stringResource(R.string.hw_keymint_level), ext.keymasterSecurityLevel.displayName)
+          KeyValueRow(stringResource(R.string.hw_verified_boot), ext.verifiedBootState.displayName)
+          KeyValueRow(stringResource(R.string.hw_bootloader_locked), ext.deviceLocked?.toString() ?: stringResource(R.string.hw_unknown))
         }
         if (enrolled.observedSecurityLevel == SecurityLevel.SOFTWARE) {
           Spacer(Modifier.height(6.dp))
           Text(
-            text = "FAILURE RECORDED: Keystore generated a software-backed key.",
+            text = stringResource(R.string.hw_software_failure),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.error,
           )
@@ -138,7 +140,7 @@ fun HardwareCapabilityScreen(
     ) {
       Icon(Icons.Rounded.Refresh, contentDescription = null)
       Spacer(Modifier.width(8.dp))
-      Text("Re-Run Hardware Capability Probe")
+      Text(stringResource(R.string.hw_reprobe))
     }
   }
 }
