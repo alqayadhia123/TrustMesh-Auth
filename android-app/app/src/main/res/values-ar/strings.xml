@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TrustMesh Auth</string>
+    <string name="action_sign_in">تسجيل الدخول</string>
+
+    <!-- Navigation labels -->
+    <string name="nav_dashboard">نظرة عامة</string>
+    <string name="nav_hardware">الأجهزة</string>
+    <string name="nav_enrollment">التسجيل</string>
+    <string name="nav_biometric">القياسات الحيوية</string>
+    <string name="nav_verification">التحقق</string>
+    <string name="nav_export">تصدير الأدلة</string>
+
+    <!-- Top bar & section titles -->
+    <string name="title_dashboard">لوحة الأمان</string>
+    <string name="title_hardware">إمكانات أمان الجهاز</string>
+    <string name="title_enrollment">تسجيل إثبات الجهاز</string>
+    <string name="title_biometric">التوقيع البيومتري</string>
+    <string name="title_verification">التحقق من الخادم</string>
+    <string name="title_export">تصدير الأدلة</string>
+
+    <!-- Biometric Prompt strings -->
+    <string name="biometric_prompt_title">تأكيد التوقيع المحمي</string>
+    <string name="biometric_prompt_subtitle">أكد هويتك البيومترية القوية لفتح مفتاح Android Keystore من نوع P-256</string>
+    <string name="biometric_prompt_description">مصادقة لكل عملية توقيع، بصلاحية صفر ثانية. يُسمح فقط بالقياسات الحيوية القوية.</string>
+    <string name="biometric_prompt_negative">إلغاء التوقيع</string>
+
+    <!-- Export -->
+    <string name="share_evidence_chooser">تصدير أدلة إثبات الجهاز بعد تنقيحها</string>
+</resources>
