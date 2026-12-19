@@ -26,4 +26,65 @@
 
     <!-- Export -->
     <string name="share_evidence_chooser">Export Sanitized Attestation Evidence</string>
+    <!-- Dashboard and hardware capability screens -->
+    <string name="dash_enroll_key">Enroll Key</string>
+    <string name="dash_reprobe">Re-Probe</string>
+    <string name="dash_capability_summary">Device Capability Summary</string>
+    <string name="dash_scanning">Scanning</string>
+    <string name="dash_inspecting">Inspecting device Keystore and biometric capabilities...</string>
+    <string name="dash_device_model">Device Model</string>
+    <string name="dash_android_keystore">Android Keystore</string>
+    <string name="dash_available">Available (AndroidKeyStore provider active)</string>
+    <string name="dash_unavailable">Unavailable</string>
+    <string name="dash_strongbox_hsm">StrongBox HSM</string>
+    <string name="dash_strongbox_supported">Supported (FEATURE_STRONGBOX_KEYSTORE = true)</string>
+    <string name="dash_tee_keystore">TEE Keystore</string>
+    <string name="dash_tee_available">Available (separate from StrongBox)</string>
+    <string name="dash_biometric">Biometric (BIOMETRIC_STRONG)</string>
+    <string name="dash_inspect_hardware">Inspect Hardware Details &amp; Fallback Policy</string>
+    <string name="dash_apk_identity">APK Identity &amp; Signing Evidence</string>
+    <string name="dash_loading">Loading</string>
+    <string name="dash_release_signed">Release Signed</string>
+    <string name="dash_debug_build">Debug Build</string>
+    <string name="dash_application_id">Application ID</string>
+    <string name="dash_app_version">App Version</string>
+    <string name="dash_signing_subject">Signing Certificate Subject</string>
+    <string name="dash_production_signing">Production Signing Status</string>
+    <string name="dash_production_signed">Production-signed release certificate detected.</string>
+    <string name="dash_debug_signed">Debug signing certificate detected. Must not be claimed as production identity evidence.</string>
+    <string name="dash_runtime_sha">Runtime Signing Certificate SHA-256</string>
+    <string name="dash_session_audit">Current Session &amp; Audit Trail</string>
+    <string name="dash_no_events">No attestation events recorded yet.</string>
+    <string name="dash_verification_boundaries">Verification Boundaries</string>
+    <string name="dash_zero_trust">Zero-Trust</string>
+    <string name="dash_hardware_validation">Hardware validation requires a real physical Android device producing an Android Keystore attestation chain verified by the TrustMesh server.</string>
+    <string name="hw_strongbox_title">StrongBox Hardware Security Module</string>
+    <string name="hw_supported">Supported</string>
+    <string name="hw_unsupported">Unsupported</string>
+    <string name="hw_feature_flag">PackageManager Feature Flag</string>
+    <string name="hw_min_os">Minimum OS Requirement</string>
+    <string name="hw_diagnostic_reason">StrongBox Unsupported / Diagnostic Reason</string>
+    <string name="hw_tee_title">Trusted Execution Environment (TEE)</string>
+    <string name="hw_available">Available</string>
+    <string name="hw_tee_status">TEE Status</string>
+    <string name="hw_pending_scan">Pending scan</string>
+    <string name="hw_separation">Separation Guarantee</string>
+    <string name="hw_separation_detail">TrustMesh strictly distinguishes TEE (SecurityLevel=1) from StrongBox (SecurityLevel=2). A TEE key is never labeled as StrongBox.</string>
+    <string name="hw_no_fallback">No Silent Fallback Policy</string>
+    <string name="hw_enforced">Enforced</string>
+    <string name="hw_fallback_strongbox">• Requesting StrongBox on an unsupported device fails explicitly with StrongBoxUnavailableException or missing feature error.</string>
+    <string name="hw_fallback_software">• Downgrading to software-backed keys (SecurityLevel=0 or isInsideSecureHardware=false) is immediately flagged as a policy failure.</string>
+    <string name="hw_fallback_emulator">• Emulators typically run software or virtualized KeyMint; emulator validation never substitutes for physical hardware validation.</string>
+    <string name="hw_last_key">Last Enrolled Key Inspection</string>
+    <string name="hw_requested_tier">Requested Tier</string>
+    <string name="hw_observed_level">Observed Security Level</string>
+    <string name="hw_keyinfo_label">KeyInfo Security Label</string>
+    <string name="hw_inside_secure">Inside Secure Hardware</string>
+    <string name="hw_attestation_level">Attestation SecurityLevel (OID)</string>
+    <string name="hw_keymint_level">KeyMint/Keymaster SecurityLevel (OID)</string>
+    <string name="hw_verified_boot">Verified Boot State</string>
+    <string name="hw_bootloader_locked">Device Bootloader Locked</string>
+    <string name="hw_unknown">Unknown</string>
+    <string name="hw_software_failure">FAILURE RECORDED: Keystore generated a software-backed key.</string>
+    <string name="hw_reprobe">Re-Run Hardware Capability Probe</string>
 </resources>
