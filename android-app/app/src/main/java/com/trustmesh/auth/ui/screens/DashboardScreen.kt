@@ -27,6 +27,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.trustmesh.auth.R
 import androidx.compose.ui.unit.dp
 import com.trustmesh.auth.ui.TrustMeshUiState
 import com.trustmesh.auth.ui.components.KeyValueRow
@@ -68,7 +70,7 @@ fun DashboardScreen(
       ) {
         Icon(Icons.Rounded.Key, contentDescription = null)
         Spacer(Modifier.width(6.dp))
-        Text("Enroll Key")
+        Text(stringResource(R.string.dash_enroll_key))
       }
       OutlinedButton(
         onClick = onRefreshCapabilities,
@@ -76,38 +78,38 @@ fun DashboardScreen(
       ) {
         Icon(Icons.Rounded.Refresh, contentDescription = null)
         Spacer(Modifier.width(6.dp))
-        Text("Re-Probe")
+        Text(stringResource(R.string.dash_reprobe))
       }
     }
 
     SecuritySectionCard(
-      title = "Device Capability Summary",
+      title = stringResource(R.string.dash_capability_summary),
       icon = Icons.Rounded.Hardware,
-      badgeText = caps?.let { "API ${it.androidApiLevel}" } ?: "Scanning",
+      badgeText = caps?.let { "API ${it.androidApiLevel}" } ?: stringResource(R.string.dash_scanning),
       badgeTone = StatusTone.INFO,
     ) {
       if (caps == null) {
-        Text("Inspecting device Keystore and biometric capabilities...", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.dash_inspecting), style = MaterialTheme.typography.bodyMedium)
       } else {
-        KeyValueRow("Device Model", "${caps.safeDeviceModelLabel} (Android ${caps.androidRelease}, API ${caps.androidApiLevel})")
+        KeyValueRow(stringResource(R.string.dash_device_model), "${caps.safeDeviceModelLabel} (Android ${caps.androidRelease}, API ${caps.androidApiLevel})")
         KeyValueRow(
-          "Android Keystore",
-          if (caps.keystoreAvailable) "Available (AndroidKeyStore provider active)" else "Unavailable",
+          stringResource(R.string.dash_android_keystore),
+          if (caps.keystoreAvailable) stringResource(R.string.dash_available) else stringResource(R.string.dash_unavailable),
           valueColor = if (caps.keystoreAvailable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
         )
         KeyValueRow(
-          "StrongBox HSM",
-          if (caps.strongBoxAvailable) "Supported (FEATURE_STRONGBOX_KEYSTORE = true)"
+          stringResource(R.string.dash_strongbox_hsm),
+          if (caps.strongBoxAvailable) stringResource(R.string.dash_strongbox_supported)
           else "Unsupported — ${caps.strongBoxUnsupportedReason ?: "Not present"}",
           valueColor = if (caps.strongBoxAvailable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
         )
         KeyValueRow(
-          "TEE Keystore",
-          if (caps.teeAvailable) "Available (separate from StrongBox)" else "Unavailable",
+          stringResource(R.string.dash_tee_keystore),
+          if (caps.teeAvailable) stringResource(R.string.dash_tee_available) else stringResource(R.string.dash_unavailable),
           valueColor = if (caps.teeAvailable) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
         )
         KeyValueRow(
-          "Biometric (BIOMETRIC_STRONG)",
+          stringResource(R.string.dash_biometric),
           "${caps.biometricCapability.label} — ${caps.biometricCapability.detail}",
           valueColor = if (caps.biometricCapability.isStrongAvailable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
         )
@@ -116,50 +118,50 @@ fun DashboardScreen(
           onClick = onNavigateToHardware,
           modifier = Modifier.fillMaxWidth().testTag("dashboard_view_hardware_button"),
         ) {
-          Text("Inspect Hardware Details & Fallback Policy")
+          Text(stringResource(R.string.dash_inspect_hardware))
         }
       }
     }
 
     SecuritySectionCard(
-      title = "APK Identity & Signing Evidence",
+      title = stringResource(R.string.dash_apk_identity),
       icon = Icons.Rounded.VerifiedUser,
       badgeText = when {
-        identity == null -> "Loading"
-        identity.isProductionSigned -> "Release Signed"
-        else -> "Debug Build"
+        identity == null -> stringResource(R.string.dash_loading)
+        identity.isProductionSigned -> stringResource(R.string.dash_release_signed)
+        else -> stringResource(R.string.dash_debug_build)
       },
       badgeTone = if (identity?.isProductionSigned == true) StatusTone.VERIFIED else StatusTone.WARNING,
     ) {
       if (identity != null) {
-        KeyValueRow("Application ID", identity.applicationId, monospace = true)
-        KeyValueRow("App Version", "${identity.versionName} (versionCode ${identity.versionCode})")
-        KeyValueRow("Signing Certificate Subject", identity.signingSubjectDn, monospace = true)
+        KeyValueRow(stringResource(R.string.dash_application_id), identity.applicationId, monospace = true)
+        KeyValueRow(stringResource(R.string.dash_app_version), "${identity.versionName} (versionCode ${identity.versionCode})")
+        KeyValueRow(stringResource(R.string.dash_signing_subject), identity.signingSubjectDn, monospace = true)
         KeyValueRow(
-          "Production Signing Status",
+          stringResource(R.string.dash_production_signing),
           if (identity.isProductionSigned) {
-            "Production-signed release certificate detected."
+            stringResource(R.string.dash_production_signed)
           } else {
-            "Debug signing certificate detected. Must not be claimed as production identity evidence."
+            stringResource(R.string.dash_debug_signed)
           },
           valueColor = if (identity.isProductionSigned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
         )
         Spacer(Modifier.height(6.dp))
         MonoCodeBox(
-          label = "Runtime Signing Certificate SHA-256",
-          value = identity.primarySigningCertSha256.ifBlank { "Unavailable" },
+          label = stringResource(R.string.dash_runtime_sha),
+          value = identity.primarySigningCertSha256.ifBlank { stringResource(R.string.dash_unavailable) },
         )
       }
     }
 
     SecuritySectionCard(
-      title = "Current Session & Audit Trail",
+      title = stringResource(R.string.dash_session_audit),
       icon = Icons.Rounded.History,
       badgeText = "${state.auditLog.size} Events",
       badgeTone = StatusTone.INFO,
     ) {
       if (state.auditLog.isEmpty()) {
-        Text("No attestation events recorded yet.", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.dash_no_events), style = MaterialTheme.typography.bodySmall)
       } else {
         state.auditLog.take(6).forEach { entry ->
           Text(
@@ -174,9 +176,9 @@ fun DashboardScreen(
 
     // Policy reminder footer
     SecuritySectionCard(
-      title = "Verification Boundaries",
+      title = stringResource(R.string.dash_verification_boundaries),
       icon = Icons.Rounded.Security,
-      badgeText = "Zero-Trust",
+      badgeText = stringResource(R.string.dash_zero_trust),
       badgeTone = StatusTone.INFO,
     ) {
       Row(modifier = Modifier.fillMaxWidth()) {
@@ -187,7 +189,7 @@ fun DashboardScreen(
         )
         Spacer(Modifier.width(10.dp))
         Text(
-          text = "Hardware validation requires a real physical Android device producing an Android Keystore attestation chain verified by the TrustMesh server.",
+          text = stringResource(R.string.dash_hardware_validation),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
