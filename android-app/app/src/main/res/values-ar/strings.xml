@@ -113,7 +113,7 @@
     <string name="enroll_observed_level">مستوى الأمان المرصود</string>
     <string name="enroll_keyinfo_label">تصنيف أمان KeyInfo</string>
     <string name="enroll_spki">المفتاح العام SPKI (Base64)</string>
-    <string name="enroll_certificate_chain">سلسلة الشهادات المصدّرة (الورقة أولاً — ${key.certificateSummaries.size} شهادة)</string>
+    <string name="enroll_certificate_chain">سلسلة الشهادات المصدّرة (الورقة أولاً — %1$d شهادة)</string>
     <string name="enroll_proceed_biometric">المتابعة إلى التوقيع البيومتري</string>
     <string name="bio_enforcement">فرض BIOMETRIC_STRONG</string>
     <string name="bio_checking">جارٍ التحقق</string>
